@@ -72,15 +72,22 @@ Every feature below was tested end-to-end against a live demo CRM account.
 
 ## Automation
 
-- **Flows — a native visual workflow builder.** Build your own automations directly on the CRM API, no CRM-side workflow needed. A GHL-style vertical canvas: Manual Trigger at the top, "+" buttons insert steps anywhere, click a step to configure it in a side panel, and everything autosaves as you edit.
+- **Flows — a native visual workflow builder.** Build your own automations directly on the CRM API, no CRM-side workflow needed. A GHL-style canvas: Manual Trigger at the top, "+" buttons insert steps anywhere, click a step to configure it in a side panel, and everything autosaves as you edit.
+  - **A real canvas:** pan with middle-mouse, two-finger trackpad scroll, or by dragging empty space; zoom with pinch or ctrl+scroll (anchored at the cursor) plus a −/100%/+/Fit control cluster; touch pan & pinch on mobile.
+  - **Drag & drop:** pick up any step by its grip and drop it on any connector — reorder the chain or move steps between If/Else branches; invalid drops (a condition into its own branch) are rejected.
+  - **Native controls:** custom monochrome dropdowns everywhere (searchable when long), a multi-select for enrolling in several CRM workflows at once, and an **Insert value** menu on every message field that drops personalization tokens (name, first/last, email, phone, address, city, state) at the cursor — filled from the CRM-synced contact at send time.
   - **Actions:** Send SMS / Email / Instagram DM / Facebook message / WhatsApp, Add/Remove tags, Add note, Create task, Create opportunity (pipeline + stage + value), and Enroll in CRM workflow (bridge to CRM-side automations).
-  - **Logic:** **Wait** (minutes / hours / days) and **If / Else** branches (has tag, doesn't have tag, has email, has phone) rendered as side-by-side Yes/No columns that rejoin the chain.
+  - **Logic:** **Wait** (minutes / hours / days) and **If / Else** branches (has tag, doesn't have tag, has email, has phone, field equals…, field contains…) rendered as side-by-side Yes/No columns that rejoin the chain.
   - **Personalization:** message and note bodies support `{{first_name}}`, `{{last_name}}`, `{{full_name}}`, `{{email}}`, `{{phone}}`.
   - **Manual trigger:** hit Run, pick contacts (searchable multi-select, CRM-linked only, up to 100), and the flow starts immediately.
   - **Durable runs:** executions live in Postgres and survive restarts — a Wait parks the run and a background ticker resumes it when due. Contacts already mid-flow are skipped on re-run.
   - **Run history:** per-flow Runs panel with live status (running + time to next step, completed, failed with the real error) and a step-by-step log for every contact.
 - **Workflows tab** — every CRM workflow with published/draft status; **Add contact** enrolls any CRM-linked contact into a workflow (the canonical way to fire CRM automations from outside).
 - **Forms tab** — form list plus a paginated, searchable **submissions** browser with expandable rows showing every submitted field.
+
+## Agent access (MCP)
+
+- A built-in **MCP server** (`/api/mcp`, Bearer `MCP_SECRET`) lets external AI agents build and run flows and read CRM data: `describe_flow_schema`, flow CRUD, `run_flow` by email or id, run logs, contact search, and live pipeline/workflow ids. Connection guide + the full flow-definition code reference: `docs/FLOWS_API.md`.
 
 ## Reports
 

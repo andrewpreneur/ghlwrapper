@@ -7,8 +7,13 @@ import {
   ArrowLeft, Check, History, Loader2, Play,
 } from 'lucide-react'
 import type { FlowDefinition, FlowPath, FlowRow } from '@/lib/flows/types'
-import { findStep, insertStep, makeStep, removeStep, updateStepConfig } from '@/components/flows/lib'
-import { ActionPicker, EndDot, StepChain, TriggerNode, type InsertTarget } from '@/components/flows/FlowCanvas'
+import {
+  findStep, insertStep, isSamePath, isWithinStep, makeStep, moveStep, removeStep, updateStepConfig,
+} from '@/components/flows/lib'
+import {
+  ActionPicker, CanvasViewport, EndDot, StepChain, TriggerNode,
+  type DragSource, type InsertTarget,
+} from '@/components/flows/FlowCanvas'
 import { ConfigPanel, type CrmWorkflowOption, type Pipeline } from '@/components/flows/ConfigPanel'
 import { RunModal } from '@/components/flows/RunModal'
 import { RunsPanel } from '@/components/flows/RunsPanel'
@@ -124,6 +129,23 @@ export function FlowBuilder({ flowId }: { flowId: string }) {
     applyDefinition((prev) => updateStepConfig(prev, id, patch))
   }, [selectedId, applyDefinition])
 
+  // ── Drag & drop (desktop) ───────────────────────────────────
+  const [dragSource, setDragSource] = useState<DragSource | null>(null)
+  const handleDragStart = useCallback((src: DragSource) => setDragSource(src), [])
+  const handleDragEnd = useCallback(() => setDragSource(null), [])
+  const handleDrop = useCallback((target: InsertTarget) => {
+    const src = dragSource
+    setDragSource(null)
+    if (!src) return
+    if (isWithinStep(src.container, src.index, target.container)) {
+      toast.error("A step can't be moved inside its own branches.")
+      return
+    }
+    // Dropping right where it already sits — nothing to do.
+    if (isSamePath(src.container, target.container) && (target.index === src.index || target.index === src.index + 1)) return
+    applyDefinition((prev) => moveStep(prev, src, target))
+  }, [dragSource, applyDefinition])
+
   // ── Flow meta edits ─────────────────────────────────────────
   async function patchFlow(body: Record<string, unknown>) {
     const r = await fetch(`/api/flows/${flowId}`, {
@@ -210,7 +232,7 @@ export function FlowBuilder({ flowId }: { flowId: string }) {
   return (
     <div className="flex h-full flex-col">
       {/* ── Top bar ── */}
-      <header className="flex items-center gap-3 border-b border-gray-200 bg-white px-4 py-3">
+      <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-gray-200 bg-white px-4 py-3">
         <Link
           href="/automation"
           className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-900"
@@ -254,9 +276,10 @@ export function FlowBuilder({ flowId }: { flowId: string }) {
           {active ? 'Active' : 'Draft'}
         </button>
 
-        <div className="ml-auto flex shrink-0 items-center gap-2">
+        {/* Actions: wrap to their own full-width row on small screens */}
+        <div className="flex w-full items-center gap-2 sm:ml-auto sm:w-auto sm:shrink-0">
           {/* Autosave indicator */}
-          <span className="hidden items-center gap-1 text-xs text-gray-400 sm:inline-flex">
+          <span className="inline-flex items-center gap-1 text-xs text-gray-400">
             {saveState === 'saving' ? (
               <><Loader2 className="h-3 w-3 animate-spin" /> Saving…</>
             ) : saveState === 'error' ? (
@@ -268,16 +291,16 @@ export function FlowBuilder({ flowId }: { flowId: string }) {
 
           <button
             onClick={() => setRunsOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            className="ml-auto inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 sm:ml-0 sm:flex-none"
           >
             <History className="h-4 w-4" /> Runs
           </button>
 
-          <span title={canRun ? undefined : 'Add at least one step to run this flow'}>
+          <span className="flex-1 sm:flex-none" title={canRun ? undefined : 'Add at least one step to run this flow'}>
             <button
               onClick={() => setRunModalOpen(true)}
               disabled={!canRun}
-              className="btn-elevated inline-flex items-center gap-1.5 rounded-lg bg-gray-900 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-black disabled:cursor-not-allowed disabled:opacity-50"
+              className="btn-elevated inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-gray-900 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-black disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Play className="h-4 w-4" /> Run
             </button>
@@ -287,24 +310,24 @@ export function FlowBuilder({ flowId }: { flowId: string }) {
 
       {/* ── Canvas + config panel ── */}
       <div className="relative flex min-h-0 flex-1">
-        <div
-          className="min-w-0 flex-1 overflow-auto bg-[#fafafa]"
-          style={{
-            backgroundImage: 'radial-gradient(circle, #e2e2e2 1px, transparent 1px)',
-            backgroundSize: '20px 20px',
-          }}
-          onClick={() => setSelectedId(null)}
-        >
-          <div className="mx-auto flex w-max min-w-full flex-col items-center px-6 py-10">
-            <TriggerNode />
-            <StepChain
-              steps={definition.steps}
-              container={[]}
-              cb={{ selectedId, onSelect: setSelectedId, onDelete: handleDelete, onAdd: handleAdd }}
-            />
-            <EndDot />
-          </div>
-        </div>
+        <CanvasViewport onBackgroundClick={() => setSelectedId(null)}>
+          <TriggerNode />
+          <StepChain
+            steps={definition.steps}
+            container={[]}
+            cb={{
+              selectedId,
+              dragging: dragSource,
+              onSelect: setSelectedId,
+              onDelete: handleDelete,
+              onAdd: handleAdd,
+              onDragStart: handleDragStart,
+              onDragEnd: handleDragEnd,
+              onDrop: handleDrop,
+            }}
+          />
+          <EndDot />
+        </CanvasViewport>
 
         <AnimatePresence>
           {selectedStep && (

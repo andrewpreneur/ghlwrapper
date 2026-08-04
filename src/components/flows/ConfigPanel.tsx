@@ -1,9 +1,10 @@
 'use client'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { motion } from 'motion/react'
 import { Loader2, X } from 'lucide-react'
-import { ACTION_META_BY_TYPE, PERSONALIZATION_HINT, type FlowStep } from '@/lib/flows/types'
+import { ACTION_META_BY_TYPE, type FlowStep } from '@/lib/flows/types'
 import { STEP_ICONS } from '@/components/flows/lib'
+import { Dropdown, InsertValueButton, MultiDropdown, type DropdownOption } from '@/components/flows/Dropdown'
 
 export interface Pipeline {
   id: string
@@ -14,6 +15,8 @@ export interface CrmWorkflowOption { id: string; name: string; status: string }
 
 const inputCls =
   'w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900'
+
+const VALUES_HINT = "Values fill from the contact's CRM record"
 
 export function ConfigPanel({ step, onChange, onClose, pipelines, onNeedPipelines, crmWorkflows, onNeedWorkflows }: {
   step: FlowStep
@@ -30,6 +33,26 @@ export function ConfigPanel({ step, onChange, onClose, pipelines, onNeedPipeline
   const str = (k: string) => (typeof cfg[k] === 'string' ? (cfg[k] as string) : '')
   const raw = (k: string) => cfg[k]
 
+  // Refs to personalization-capable inputs so "Insert value" can splice the
+  // token at the current cursor position.
+  const fieldRefs = useRef<Record<string, HTMLInputElement | HTMLTextAreaElement | null>>({})
+
+  const insertToken = (key: string, token: string) => {
+    const el = fieldRefs.current[key]
+    const current = str(key)
+    const start = el && typeof el.selectionStart === 'number' ? el.selectionStart : current.length
+    const end = el && typeof el.selectionEnd === 'number' ? el.selectionEnd : start
+    onChange({ [key]: current.slice(0, start) + token + current.slice(end) })
+    // Restore focus + put the caret after the inserted token once React
+    // has re-rendered the controlled input.
+    requestAnimationFrame(() => {
+      if (!el) return
+      el.focus()
+      const pos = start + token.length
+      el.setSelectionRange(pos, pos)
+    })
+  }
+
   useEffect(() => {
     if (step.type === 'create_opportunity') onNeedPipelines()
     if (step.type === 'enroll_crm_workflow') onNeedWorkflows()
@@ -41,6 +64,11 @@ export function ConfigPanel({ step, onChange, onClose, pipelines, onNeedPipeline
     ? [...crmWorkflows].sort((a, b) =>
         Number((b.status || '').toLowerCase() === 'published') - Number((a.status || '').toLowerCase() === 'published'))
     : null
+
+  // Legacy migration: a single `workflowId` string becomes a one-item array.
+  const workflowValues: string[] = Array.isArray(raw('workflowIds'))
+    ? (raw('workflowIds') as unknown[]).filter((x): x is string => typeof x === 'string' && x !== '')
+    : str('workflowId') ? [str('workflowId')] : []
 
   return (
     <motion.aside
@@ -67,22 +95,30 @@ export function ConfigPanel({ step, onChange, onClose, pipelines, onNeedPipeline
 
       <div className="space-y-4 p-4 pb-8">
         {(meta?.fields || []).map((f) => {
-          // Condition: only show the tag input for tag-based checks.
-          if (step.type === 'condition' && f.key === 'tag' && check !== 'has_tag' && check !== 'no_tag') return null
+          // Condition: tag input only for tag checks; field + value inputs
+          // only for the field_equals / field_contains checks.
+          if (step.type === 'condition') {
+            if (f.key === 'tag' && check !== 'has_tag' && check !== 'no_tag') return null
+            if ((f.key === 'field' || f.key === 'value') && check !== 'field_equals' && check !== 'field_contains') return null
+          }
 
-          // create_opportunity: pipeline + dependent stage selects.
+          const personalizable =
+            f.key === 'message' || f.key === 'subject' ||
+            (step.type === 'add_note' && f.key === 'body') ||
+            (step.type === 'create_task' && f.key === 'title') ||
+            (step.type === 'create_opportunity' && f.key === 'name')
+
+          // create_opportunity: pipeline + dependent stage dropdowns.
           if (step.type === 'create_opportunity' && f.key === 'pipelineId') {
             return (
               <Field key={f.key} label={f.label}>
                 {pipelines === null ? <LoadingSelect /> : (
-                  <select
+                  <Dropdown
                     value={str('pipelineId')}
-                    onChange={(e) => onChange({ pipelineId: e.target.value, pipelineStageId: '' })}
-                    className={inputCls}
-                  >
-                    <option value="">Choose a pipeline…</option>
-                    {pipelines.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-                  </select>
+                    options={pipelines.map((p) => ({ value: p.id, label: p.name }))}
+                    onChange={(v) => onChange({ pipelineId: v, pipelineStageId: '' })}
+                    placeholder="Choose a pipeline…"
+                  />
                 )}
               </Field>
             )
@@ -91,40 +127,35 @@ export function ConfigPanel({ step, onChange, onClose, pipelines, onNeedPipeline
             return (
               <Field key={f.key} label={f.label}>
                 {pipelines === null ? <LoadingSelect /> : (
-                  <select
+                  <Dropdown
                     value={str('pipelineStageId')}
-                    onChange={(e) => onChange({ pipelineStageId: e.target.value })}
-                    disabled={!selectedPipeline}
-                    className={`${inputCls} disabled:bg-gray-50 disabled:text-gray-400`}
-                  >
-                    <option value="">{selectedPipeline ? 'Choose a stage…' : 'Pick a pipeline first'}</option>
-                    {(selectedPipeline?.stages || [])
+                    options={(selectedPipeline?.stages || [])
                       .slice()
                       .sort((a, b) => a.position - b.position)
-                      .map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-                  </select>
+                      .map((s) => ({ value: s.id, label: s.name }))}
+                    onChange={(v) => onChange({ pipelineStageId: v })}
+                    disabled={!selectedPipeline}
+                    placeholder={selectedPipeline ? 'Choose a stage…' : 'Pick a pipeline first'}
+                  />
                 )}
               </Field>
             )
           }
 
-          // enroll_crm_workflow: workflow select, published first.
-          if (step.type === 'enroll_crm_workflow' && f.key === 'workflowId') {
+          // enroll_crm_workflow: multi-select, published workflows first.
+          if (step.type === 'enroll_crm_workflow' && f.key === 'workflowIds') {
             return (
               <Field key={f.key} label={f.label}>
                 {sortedWorkflows === null ? <LoadingSelect /> : (
-                  <select
-                    value={str('workflowId')}
-                    onChange={(e) => onChange({ workflowId: e.target.value })}
-                    className={inputCls}
-                  >
-                    <option value="">Choose a workflow…</option>
-                    {sortedWorkflows.map((w) => (
-                      <option key={w.id} value={w.id}>
-                        {w.name}{(w.status || '').toLowerCase() !== 'published' ? ` (${w.status || 'draft'})` : ''}
-                      </option>
-                    ))}
-                  </select>
+                  <MultiDropdown
+                    values={workflowValues}
+                    options={sortedWorkflows.map((w) => ({
+                      value: w.id,
+                      label: `${w.name}${(w.status || '').toLowerCase() !== 'published' ? ` (${w.status || 'draft'})` : ''}`,
+                    }))}
+                    onChange={(vals) => onChange({ workflowIds: vals })}
+                    placeholder="Choose workflows…"
+                  />
                 )}
               </Field>
             )
@@ -133,22 +164,25 @@ export function ConfigPanel({ step, onChange, onClose, pipelines, onNeedPipeline
           if (f.kind === 'select') {
             return (
               <Field key={f.key} label={f.label}>
-                <select
+                <Dropdown
                   value={str(f.key)}
-                  onChange={(e) => onChange({ [f.key]: e.target.value })}
-                  className={inputCls}
-                >
-                  {!(f.options || []).some((o) => o.value === str(f.key)) && <option value="">Choose…</option>}
-                  {(f.options || []).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-                </select>
+                  options={(f.options || []) as DropdownOption[]}
+                  onChange={(v) => onChange({ [f.key]: v })}
+                />
               </Field>
             )
           }
 
           if (f.kind === 'textarea') {
             return (
-              <Field key={f.key} label={f.label} hint={PERSONALIZATION_HINT}>
+              <Field
+                key={f.key}
+                label={f.label}
+                hint={personalizable ? VALUES_HINT : undefined}
+                action={personalizable ? <InsertValueButton onInsert={(t) => insertToken(f.key, t)} /> : undefined}
+              >
                 <textarea
+                  ref={(el) => { fieldRefs.current[f.key] = el }}
                   value={str(f.key)}
                   onChange={(e) => onChange({ [f.key]: e.target.value })}
                   placeholder={f.placeholder}
@@ -176,8 +210,14 @@ export function ConfigPanel({ step, onChange, onClose, pipelines, onNeedPipeline
 
           // text | tags
           return (
-            <Field key={f.key} label={f.label}>
+            <Field
+              key={f.key}
+              label={f.label}
+              hint={personalizable ? VALUES_HINT : undefined}
+              action={personalizable ? <InsertValueButton onInsert={(t) => insertToken(f.key, t)} /> : undefined}
+            >
               <input
+                ref={(el) => { fieldRefs.current[f.key] = el }}
                 type="text"
                 value={str(f.key)}
                 onChange={(e) => onChange({ [f.key]: e.target.value })}
@@ -192,13 +232,21 @@ export function ConfigPanel({ step, onChange, onClose, pipelines, onNeedPipeline
   )
 }
 
-function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+function Field({ label, hint, action, children }: {
+  label: string
+  hint?: string
+  action?: React.ReactNode
+  children: React.ReactNode
+}) {
   return (
-    <label className="block">
-      <span className="mb-1.5 block text-xs font-medium text-gray-700">{label}</span>
+    <div>
+      <div className="mb-1.5 flex items-center justify-between gap-2">
+        <span className="text-xs font-medium text-gray-700">{label}</span>
+        {action}
+      </div>
       {children}
       {hint && <span className="mt-1.5 block text-[11px] leading-snug text-gray-400">{hint}</span>}
-    </label>
+    </div>
   )
 }
 

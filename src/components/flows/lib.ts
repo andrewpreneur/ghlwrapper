@@ -9,7 +9,7 @@ import {
 } from 'lucide-react'
 import { InstagramIcon, FacebookIcon, WhatsAppIcon } from '@/components/ui/brand-icons'
 import {
-  ACTION_META_BY_TYPE, CONDITION_CHECKS,
+  ACTION_META_BY_TYPE, CONDITION_CHECKS, CONDITION_FIELDS,
   type FlowActionType, type FlowDefinition, type FlowPath, type FlowStep,
 } from '@/lib/flows/types'
 
@@ -41,6 +41,7 @@ export const ACTION_GROUPS: { label: string; types: FlowActionType[] }[] = [
 export function defaultConfig(type: FlowActionType): Record<string, unknown> {
   if (type === 'wait') return { amount: 1, unit: 'days' }
   if (type === 'condition') return { check: 'has_tag', tag: '' }
+  if (type === 'enroll_crm_workflow') return { workflowIds: [] }
   const meta = ACTION_META_BY_TYPE[type]
   return Object.fromEntries((meta?.fields || []).map((f) => [f.key, '']))
 }
@@ -77,8 +78,14 @@ export function summarize(step: FlowStep): string {
       return str('title') ? truncate(str('title')) : 'Name the task'
     case 'create_opportunity':
       return str('name') ? truncate(str('name')) : 'Set up the opportunity'
-    case 'enroll_crm_workflow':
-      return str('workflowId') ? 'CRM workflow selected' : 'Choose a CRM workflow'
+    case 'enroll_crm_workflow': {
+      const ids = Array.isArray(c.workflowIds)
+        ? (c.workflowIds as unknown[]).filter((x) => typeof x === 'string' && x)
+        : str('workflowId') ? [str('workflowId')] : []
+      return ids.length
+        ? `${ids.length} CRM workflow${ids.length === 1 ? '' : 's'} selected`
+        : 'Choose CRM workflows'
+    }
     case 'wait': {
       const amount = num('amount') || 0
       const unit = str('unit') || 'days'
@@ -90,6 +97,13 @@ export function summarize(step: FlowStep): string {
       const label = CONDITION_CHECKS.find((x) => x.value === check)?.label
       if (check === 'has_tag') return str('tag') ? `Has tag: ${truncate(str('tag'), 30)}` : 'Choose a tag'
       if (check === 'no_tag') return str('tag') ? `No tag: ${truncate(str('tag'), 31)}` : 'Choose a tag'
+      if (check === 'field_equals' || check === 'field_contains') {
+        const fieldLabel = CONDITION_FIELDS.find((f) => f.value === str('field'))?.label
+        if (fieldLabel && str('value')) {
+          return `${fieldLabel} ${check === 'field_equals' ? 'is' : 'contains'} “${truncate(str('value'), 20)}”`
+        }
+        return label || 'Pick a condition'
+      }
       return label || 'Pick a condition'
     }
     default:
@@ -137,6 +151,59 @@ export function updateStepConfig(def: FlowDefinition, id: string, patch: Record<
   }
   visit(next.steps)
   return next
+}
+
+/** The step at (container, index), or null. Never mutates. */
+export function stepAt(def: FlowDefinition, container: FlowPath, index: number): FlowStep | null {
+  let arr: FlowStep[] | undefined = def.steps
+  for (let i = 0; i + 1 < container.length; i += 2) {
+    const step: FlowStep | undefined = arr?.[container[i] as number]
+    arr = step?.[container[i + 1] as 'then' | 'else']
+  }
+  return arr?.[index] ?? null
+}
+
+export function isSamePath(a: FlowPath, b: FlowPath): boolean {
+  return a.length === b.length && a.every((v, i) => v === b[i])
+}
+
+/** True when `path` descends into the subtree of the step at (container, index). */
+export function isWithinStep(container: FlowPath, index: number, path: FlowPath): boolean {
+  const prefix = [...container, index]
+  return path.length > prefix.length && prefix.every((v, i) => v === path[i])
+}
+
+/**
+ * Move a step from one insert point to another, adjusting the target for the
+ * index shift caused by the removal (same-container moves AND targets whose
+ * path passes through the source container past the removed index).
+ * No-ops when the target is inside the moved step's own subtree — callers
+ * should reject that case up front for user feedback.
+ */
+export function moveStep(
+  def: FlowDefinition,
+  src: { container: FlowPath; index: number; id?: string },
+  target: { container: FlowPath; index: number },
+): FlowDefinition {
+  const step = stepAt(def, src.container, src.index)
+  if (!step || (src.id && step.id !== src.id)) return def
+  if (isWithinStep(src.container, src.index, target.container)) return def
+
+  const container = [...target.container]
+  let index = target.index
+  if (isSamePath(src.container, container)) {
+    if (index === src.index || index === src.index + 1) return def // dropping where it already sits
+    if (index > src.index) index -= 1
+  } else if (
+    src.container.length < container.length &&
+    src.container.every((v, i) => v === container[i])
+  ) {
+    const pos = src.container.length
+    if ((container[pos] as number) > src.index) container[pos] = (container[pos] as number) - 1
+  }
+
+  const removed = removeStep(def, src.container, src.index)
+  return insertStep(removed, container, index, structuredClone(step))
 }
 
 export function findStep(def: FlowDefinition, id: string): FlowStep | null {
