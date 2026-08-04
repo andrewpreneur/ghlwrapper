@@ -36,4 +36,55 @@ A clean, modern front end for your CRM. Simply SaaS wraps a GoHighLevel sub-acco
 Connections are per-location: each location stores its own encrypted PIT, so one
 install can serve multiple sub-accounts side by side.
 
+## Using Supabase as the database (plug and play)
+
+Don't want to run Postgres yourself? Supabase gives you a hosted Postgres that
+works out of the box — the app talks plain SQL, no Supabase SDK needed.
+
+1. Create a free project at [supabase.com](https://supabase.com) (pick a strong
+   database password — you'll need it in step 3).
+2. Apply the schema. In the Supabase dashboard open **SQL Editor**, paste the
+   contents of `schema.sql`, and run it. (Or from your terminal:
+   `psql "<connection-string>" -f schema.sql`.)
+3. Grab the connection string: **Project Settings → Database → Connection
+   string → URI**. Use the **Session pooler** string (port `5432`). It looks
+   like:
+   ```
+   postgresql://postgres.abcdefghijkl:YOUR-PASSWORD@aws-0-us-east-1.pooler.supabase.com:5432/postgres
+   ```
+4. Point the app at it in `.env.local`:
+   ```
+   DATABASE_URL=postgresql://postgres.abcdefghijkl:YOUR-PASSWORD@aws-0-us-east-1.pooler.supabase.com:5432/postgres
+   ```
+   SSL is handled automatically for non-local hosts — no extra flags needed.
+5. Restart the app (`npm run dev`). That's it — auth, sync cache, settings, and
+   flows all live in your Supabase project now.
+
+Notes:
+- Prefer the **session** pooler (port 5432) over the transaction pooler
+  (port 6543) — the flow engine uses row-locking transactions.
+- To check it's wired up: log in and watch **Table Editor → contacts** fill up
+  after your first CRM sync.
+- Keep `ENCRYPTION_KEY` safe — CRM tokens in the `integrations_config` table
+  are encrypted with it, so a leaked database alone never exposes tokens.
+
+## Flow engine cron (required for Wait steps)
+
+Flows with **Wait** steps park themselves in the database and are resumed by
+`POST /api/flows/tick`. While someone has the app open in a browser, an
+in-app ticker calls this every 30 seconds — but for waits to resume with
+nobody logged in you need a cron hitting the endpoint:
+
+1. Set a secret in `.env.local`:
+   ```
+   CRON_SECRET=<64-char hex>   # openssl rand -hex 24
+   ```
+2. Schedule a request every minute (any scheduler works — crontab, Render/
+   Vercel cron, cron-job.org; GET or POST both accepted):
+   ```
+   * * * * * curl -s -m 20 -X POST -H "Authorization: Bearer $CRON_SECRET" https://your-host/api/flows/tick
+   ```
+
+Without `CRON_SECRET` set, the endpoint only accepts logged-in sessions.
+
 See `FEATURES.md` for the full feature reference.

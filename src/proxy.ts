@@ -18,6 +18,7 @@ const PUBLIC_PATHS = [
   '/api/ghl/webhook',
   '/api/admin/migrate',
   '/api/partner',
+  '/api/flows/tick',   // external cron; the route enforces CRON_SECRET or a session
 ]
 
 const CANONICAL_HOST = process.env.APP_CANONICAL_HOST || ''

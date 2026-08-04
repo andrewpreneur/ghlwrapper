@@ -19,20 +19,20 @@
   --color-ink-muted: #737373;
 }
 
-@theme inline {
-  --animate-shine: shine var(--duration) infinite linear;
-
-  @keyframes shine {
-    0% {
-      background-position: 0% 0%;
-    }
-    50% {
-      background-position: 100% 100%;
-    }
-    to {
-      background-position: 0% 0%;
-    }
+/* Shine border (Magic UI) — plain CSS so the utility always exists. */
+@keyframes shine {
+  0% {
+    background-position: 0% 0%;
   }
+  50% {
+    background-position: 100% 100%;
+  }
+  to {
+    background-position: 0% 0%;
+  }
+}
+.animate-shine {
+  animation: shine var(--duration, 14s) infinite linear;
 }
 
 :root {
@@ -113,7 +113,7 @@ body {
 
 /* Respect reduced-motion preferences (accessibility) */
 @media (prefers-reduced-motion: reduce) {
-  .animate-page-in, .animate-fade-in, .animate-slide-up-in, .animate-scale-in, .animate-shimmer { animation: none; }
+  .animate-page-in, .animate-fade-in, .animate-slide-up-in, .animate-scale-in, .animate-shimmer, .animate-shine { animation: none; }
   * { scroll-behavior: auto !important; }
 }
 
