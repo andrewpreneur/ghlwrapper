@@ -4,7 +4,6 @@ import { motion } from 'motion/react'
 import { Eye, EyeOff } from 'lucide-react'
 import { toast } from 'sonner'
 import { BrandLogo } from '@/components/layout/BrandLogo'
-import { DiaTextReveal } from '@/components/ui/dia-text-reveal'
 import { ShineBorder } from '@/components/ui/shine-border'
 
 export default function LoginPage() {
@@ -57,16 +56,9 @@ export default function LoginPage() {
             <BrandLogo size={48} />
           </motion.div>
           <h1 className="mt-5">
-            <DiaTextReveal
-              text="Simply SaaS"
-              duration={1.6}
-              delay={0.35}
-              repeat
-              repeatDelay={3.5}
-              startOnView={false}
-              className="text-4xl font-bold tracking-tight"
-              textColor="#0a0a0a"
-            />
+            <span className="animate-text-sweep text-4xl font-bold tracking-tight">
+              Simply SaaS
+            </span>
           </h1>
           <motion.p
             initial={{ opacity: 0, y: 6 }}
