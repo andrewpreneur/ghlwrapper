@@ -431,7 +431,7 @@ function BulkInviteModal({ clinics, onClose }: { clinics: Clinic[]; onClose: () 
               <p className="mt-1 text-xs text-gray-500">{uniqueCount} email{uniqueCount === 1 ? '' : 's'} detected</p>
             </div>
             <div className="flex items-start gap-2 rounded-lg bg-gray-50 border border-gray-200 px-3 py-2">
-              <ShieldCheck className="h-4 w-4 shrink-0 text-[#2a779b] mt-0.5" />
+              <ShieldCheck className="h-4 w-4 shrink-0 text-[#1D4ED8] mt-0.5" />
               <p className="text-xs text-gray-600">Each person is <span className="font-medium">created in Simply SaaS</span> at the selected location and role, and sent to your CRM invite workflow. They finish setup from the invite they receive.</p>
             </div>
             <div className="flex gap-3 pt-1">
@@ -487,7 +487,7 @@ function PasswordModal({ user, onClose }: { user: ManagedUser; onClose: () => vo
           <div>
             <Label>New Password</Label>
             <Input type="text" value={password} onChange={(e) => setPassword(e.target.value)} className="mt-1 font-mono" placeholder="At least 8 characters" />
-            <button type="button" onClick={generate} className="mt-2 text-xs font-medium text-[#2a779b] hover:underline">Generate a strong password</button>
+            <button type="button" onClick={generate} className="mt-2 text-xs font-medium text-[#1D4ED8] hover:underline">Generate a strong password</button>
           </div>
           <div className="flex gap-3 pt-1">
             <Button type="button" variant="outline" onClick={onClose} className="flex-1">Cancel</Button>
@@ -577,7 +577,7 @@ function InviteModal({ clinics, onClose, onDone }: { clinics: Clinic[]; onClose:
               </div>
             )}
             <div className="flex items-start gap-2 rounded-lg bg-gray-50 border border-gray-200 px-3 py-2">
-              <ShieldCheck className="h-4 w-4 shrink-0 text-[#2a779b] mt-0.5" />
+              <ShieldCheck className="h-4 w-4 shrink-0 text-[#1D4ED8] mt-0.5" />
               <p className="text-xs text-gray-600"><span className="font-medium">{form.role} can access:</span> {modulesForRole(form.role).map((m) => m.label).join(', ')}</p>
             </div>
             <div>

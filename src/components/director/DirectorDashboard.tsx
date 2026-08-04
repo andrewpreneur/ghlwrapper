@@ -53,7 +53,7 @@ export function DirectorDashboard({ clinics: initial }: { clinics: ClinicRow[] }
       {/* Single tab: Clinics */}
       <div className="border-b border-gray-200">
         <div className="flex gap-6">
-          <button className="border-b-2 border-[#73BCDD] px-1 pb-2.5 text-sm font-semibold text-[#2a779b]">
+          <button className="border-b-2 border-[#3B82F6] px-1 pb-2.5 text-sm font-semibold text-[#1D4ED8]">
             Clinics
           </button>
         </div>
@@ -76,7 +76,7 @@ export function DirectorDashboard({ clinics: initial }: { clinics: ClinicRow[] }
               <tr key={c.id} className="hover:bg-gray-50/60 transition-colors">
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#73BCDD]/10 text-[#2a779b] shrink-0">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#3B82F6]/10 text-[#1D4ED8] shrink-0">
                       <Building2 className="h-4 w-4" />
                     </div>
                     <div className="min-w-0">
@@ -121,7 +121,7 @@ function SummaryCard({ icon: Icon, label, value }: { icon: typeof Building2; lab
   return (
     <div className="rounded-xl border border-gray-200 bg-white p-4">
       <div className="flex items-center gap-3">
-        <div className="rounded-lg bg-[#73BCDD]/10 p-2 text-[#2a779b]"><Icon className="h-5 w-5" /></div>
+        <div className="rounded-lg bg-[#3B82F6]/10 p-2 text-[#1D4ED8]"><Icon className="h-5 w-5" /></div>
         <div>
           <p className="text-xs text-gray-400">{label}</p>
           <p className="text-lg font-bold text-gray-900">{value}</p>
@@ -165,7 +165,7 @@ function AddClinicModal({ onClose, onCreated }: { onClose: () => void; onCreated
       <label className="block text-xs font-medium text-gray-600 mb-1">{label}{opts.required && <span className="text-red-500"> *</span>}</label>
       <input
         type={opts.type || 'text'} value={form[k]} onChange={set(k)}
-        className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-[#73BCDD] focus:outline-none focus:ring-2 focus:ring-[#73BCDD]/20"
+        className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-[#3B82F6] focus:outline-none focus:ring-2 focus:ring-[#3B82F6]/20"
       />
     </div>
   )

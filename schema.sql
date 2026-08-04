@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict BqXN5qZNtl3bs1TkWtqwpZNnKOBZQccSnIZUJK6gKucfEoyhcXeGV4rkCpsMbhw
+\restrict z4pvMdCDgmDD2FFZK6MUNHJMcFYbTYKBWSAuNM17bcqkstYe90XHWuQa7l1Hmvf
 
 
 SET statement_timeout = 0;
@@ -188,7 +188,7 @@ CREATE TABLE public.daily_revenue_summary (
 CREATE TABLE public.ghl_appointments_cache (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     ghl_event_id character varying(255) NOT NULL,
-    patient_id uuid,
+    contact_id uuid,
     ghl_contact_id character varying(255),
     treatment_type character varying(100),
     appointment_date date NOT NULL,
@@ -213,7 +213,7 @@ CREATE TABLE public.ghl_appointments_cache (
 CREATE TABLE public.ghl_invoices_cache (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     ghl_invoice_id character varying(255) NOT NULL,
-    patient_id uuid,
+    contact_id uuid,
     ghl_contact_id character varying(255),
     appointment_id character varying(255),
     treatment_note_id uuid,
@@ -223,7 +223,54 @@ CREATE TABLE public.ghl_invoices_cache (
     due_date date,
     paid_date date,
     synced_at timestamp with time zone DEFAULT now(),
-    updated_at timestamp with time zone DEFAULT now()
+    updated_at timestamp with time zone DEFAULT now(),
+    clinic_id uuid,
+    contact_name text,
+    line_items jsonb,
+    currency text,
+    issue_date date
+);
+
+
+--
+-- Name: ghl_orders_cache; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.ghl_orders_cache (
+    ghl_order_id text NOT NULL,
+    clinic_id uuid,
+    ghl_contact_id text,
+    contact_id uuid,
+    contact_name text,
+    amount numeric,
+    subtotal numeric,
+    discount numeric,
+    currency text,
+    status text,
+    payment_status text,
+    total_products integer,
+    source_name text,
+    created_at_ghl timestamp with time zone,
+    raw jsonb,
+    synced_at timestamp with time zone DEFAULT now()
+);
+
+
+--
+-- Name: ghl_subscriptions_cache; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.ghl_subscriptions_cache (
+    ghl_subscription_id text NOT NULL,
+    ghl_contact_id text,
+    contact_id uuid,
+    title text,
+    amount numeric,
+    currency text,
+    "interval" text,
+    status text,
+    raw jsonb,
+    synced_at timestamp with time zone DEFAULT now()
 );
 
 
@@ -238,6 +285,28 @@ CREATE TABLE public.ghl_sync_log (
     status character varying(50),
     error_message text,
     created_at timestamp with time zone DEFAULT now()
+);
+
+
+--
+-- Name: ghl_transactions_cache; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.ghl_transactions_cache (
+    ghl_transaction_id text NOT NULL,
+    clinic_id uuid,
+    ghl_contact_id text,
+    contact_id uuid,
+    amount numeric,
+    currency text,
+    status text,
+    payment_method text,
+    entity_type text,
+    created_at_ghl timestamp with time zone,
+    raw jsonb,
+    synced_at timestamp with time zone DEFAULT now(),
+    contact_name text,
+    source_name text
 );
 
 
@@ -298,7 +367,7 @@ CREATE TABLE public.integrations_config (
 CREATE TABLE public.payments (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     ghl_invoice_id character varying(255),
-    patient_id uuid NOT NULL,
+    contact_id uuid NOT NULL,
     amount numeric(10,2) NOT NULL,
     payment_date date NOT NULL,
     payment_method character varying(50),
@@ -521,11 +590,35 @@ ALTER TABLE ONLY public.ghl_invoices_cache
 
 
 --
+-- Name: ghl_orders_cache ghl_orders_cache_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ghl_orders_cache
+    ADD CONSTRAINT ghl_orders_cache_pkey PRIMARY KEY (ghl_order_id);
+
+
+--
+-- Name: ghl_subscriptions_cache ghl_subscriptions_cache_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ghl_subscriptions_cache
+    ADD CONSTRAINT ghl_subscriptions_cache_pkey PRIMARY KEY (ghl_subscription_id);
+
+
+--
 -- Name: ghl_sync_log ghl_sync_log_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.ghl_sync_log
     ADD CONSTRAINT ghl_sync_log_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: ghl_transactions_cache ghl_transactions_cache_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ghl_transactions_cache
+    ADD CONSTRAINT ghl_transactions_cache_pkey PRIMARY KEY (ghl_transaction_id);
 
 
 --
@@ -680,6 +773,27 @@ CREATE INDEX ghl_appointments_clinic_idx ON public.ghl_appointments_cache USING 
 
 
 --
+-- Name: ghl_orders_clinic_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ghl_orders_clinic_idx ON public.ghl_orders_cache USING btree (clinic_id);
+
+
+--
+-- Name: ghl_subscriptions_contact_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ghl_subscriptions_contact_idx ON public.ghl_subscriptions_cache USING btree (contact_id);
+
+
+--
+-- Name: ghl_transactions_clinic_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ghl_transactions_clinic_idx ON public.ghl_transactions_cache USING btree (clinic_id);
+
+
+--
 -- Name: idx_audit_logs_resource; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -711,14 +825,14 @@ CREATE INDEX idx_ghl_appts_date ON public.ghl_appointments_cache USING btree (ap
 -- Name: idx_ghl_appts_patient; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_ghl_appts_patient ON public.ghl_appointments_cache USING btree (patient_id);
+CREATE INDEX idx_ghl_appts_patient ON public.ghl_appointments_cache USING btree (contact_id);
 
 
 --
 -- Name: idx_ghl_invoices_patient; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_ghl_invoices_patient ON public.ghl_invoices_cache USING btree (patient_id);
+CREATE INDEX idx_ghl_invoices_patient ON public.ghl_invoices_cache USING btree (contact_id);
 
 
 --
@@ -803,7 +917,7 @@ CREATE UNIQUE INDEX integrations_config_name_clinic_uidx ON public.integrations_
 --
 
 ALTER TABLE ONLY public.ghl_appointments_cache
-    ADD CONSTRAINT ghl_appointments_cache_patient_id_fkey FOREIGN KEY (patient_id) REFERENCES public.contacts(id) ON DELETE SET NULL;
+    ADD CONSTRAINT ghl_appointments_cache_patient_id_fkey FOREIGN KEY (contact_id) REFERENCES public.contacts(id) ON DELETE SET NULL;
 
 
 --
@@ -811,7 +925,7 @@ ALTER TABLE ONLY public.ghl_appointments_cache
 --
 
 ALTER TABLE ONLY public.ghl_invoices_cache
-    ADD CONSTRAINT ghl_invoices_cache_patient_id_fkey FOREIGN KEY (patient_id) REFERENCES public.contacts(id) ON DELETE SET NULL;
+    ADD CONSTRAINT ghl_invoices_cache_patient_id_fkey FOREIGN KEY (contact_id) REFERENCES public.contacts(id) ON DELETE SET NULL;
 
 
 --
@@ -827,7 +941,7 @@ ALTER TABLE ONLY public.contacts
 --
 
 ALTER TABLE ONLY public.payments
-    ADD CONSTRAINT payments_patient_id_fkey FOREIGN KEY (patient_id) REFERENCES public.contacts(id) ON DELETE CASCADE;
+    ADD CONSTRAINT payments_patient_id_fkey FOREIGN KEY (contact_id) REFERENCES public.contacts(id) ON DELETE CASCADE;
 
 
 --
@@ -863,5 +977,5 @@ CREATE POLICY emr_api_patients ON public.contacts TO emr_api USING (true) WITH C
 -- PostgreSQL database dump complete
 --
 
-\unrestrict BqXN5qZNtl3bs1TkWtqwpZNnKOBZQccSnIZUJK6gKucfEoyhcXeGV4rkCpsMbhw
+\unrestrict z4pvMdCDgmDD2FFZK6MUNHJMcFYbTYKBWSAuNM17bcqkstYe90XHWuQa7l1Hmvf
 

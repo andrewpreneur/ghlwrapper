@@ -74,7 +74,7 @@ export function EditableField({ contactId, field, label, value, type = 'text', o
               className="flex-1 rounded-md border border-blue-300 px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200"
             />
           )}
-          <button onClick={save} disabled={saving} title="Save" className="rounded-md bg-[#2a779b] p-1.5 text-white hover:bg-[#20627f] disabled:opacity-50">
+          <button onClick={save} disabled={saving} title="Save" className="rounded-md bg-[#1D4ED8] p-1.5 text-white hover:bg-[#20627f] disabled:opacity-50">
             <Check className="h-3.5 w-3.5" />
           </button>
           <button onClick={() => setEditing(false)} title="Cancel" className="rounded-md p-1.5 text-gray-400 hover:bg-gray-100">

@@ -47,7 +47,7 @@ export default function LoginPage() {
       <div className="hidden lg:flex lg:w-[58%] relative flex-col justify-center bg-[#0D1B2A] overflow-hidden px-16">
 
         {/* Subtle radial glow */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_70%_at_45%_50%,rgba(115,188,221,0.10),transparent)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_70%_at_45%_50%,rgba(59,130,246,0.10),transparent)]" />
 
         {/* Left-aligned 3-row brand stack */}
         <div className="relative z-10 max-w-lg">
@@ -58,26 +58,26 @@ export default function LoginPage() {
           </div>
 
           {/* Row 2 — accent tagline */}
-          <p className="text-[#73BCDD] text-sm font-semibold uppercase tracking-[0.25em] mt-10">
+          <p className="text-[#3B82F6] text-sm font-semibold uppercase tracking-[0.25em] mt-10">
             Your Business
           </p>
 
           {/* Row 3 — headline */}
           <h2 className="text-white text-5xl font-light leading-[1.1] mt-4">
-            Aesthetic care,<br />
+            Your business,<br />
             <span className="font-semibold">beautifully simple.</span>
           </h2>
         </div>
 
         {/* Thin accent line at right edge */}
-        <div className="absolute right-0 top-0 bottom-0 w-px bg-gradient-to-b from-transparent via-[#73BCDD]/30 to-transparent" />
+        <div className="absolute right-0 top-0 bottom-0 w-px bg-gradient-to-b from-transparent via-[#3B82F6]/30 to-transparent" />
       </div>
 
       {/* ── Right panel ────────────────────────────────────────── */}
       <div className="flex-1 flex flex-col bg-white">
         {/* Mobile brand (shown < lg) */}
         <div className="lg:hidden flex items-center gap-2.5 px-8 pt-8 pb-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#73BCDD]">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#3B82F6]">
             <Activity className="h-4 w-4 text-white" />
           </div>
           <span className="font-semibold text-[#0D1B2A] text-sm">Simply SaaS</span>
@@ -105,7 +105,7 @@ export default function LoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@company.com"
-                  className="w-full rounded-xl border border-gray-200 bg-gray-50/60 px-4 py-3 text-sm text-[#0D1B2A] placeholder-gray-400 transition focus:border-[#73BCDD] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#73BCDD]/20"
+                  className="w-full rounded-xl border border-gray-200 bg-gray-50/60 px-4 py-3 text-sm text-[#0D1B2A] placeholder-gray-400 transition focus:border-[#3B82F6] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3B82F6]/20"
                 />
               </div>
 
@@ -115,7 +115,7 @@ export default function LoginPage() {
                   <label className="block text-xs font-semibold text-[#0D1B2A] uppercase tracking-wider">
                     Password
                   </label>
-                  <a href="/forgot" className="text-xs text-[#73BCDD] hover:text-[#5aa8cc] transition-colors">
+                  <a href="/forgot" className="text-xs text-[#3B82F6] hover:text-[#2563EB] transition-colors">
                     Forgot password?
                   </a>
                 </div>
@@ -126,7 +126,7 @@ export default function LoginPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••••••"
-                    className="w-full rounded-xl border border-gray-200 bg-gray-50/60 px-4 py-3 pr-11 text-sm text-[#0D1B2A] placeholder-gray-400 transition focus:border-[#73BCDD] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#73BCDD]/20"
+                    className="w-full rounded-xl border border-gray-200 bg-gray-50/60 px-4 py-3 pr-11 text-sm text-[#0D1B2A] placeholder-gray-400 transition focus:border-[#3B82F6] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3B82F6]/20"
                   />
                   <button
                     type="button"
@@ -151,7 +151,7 @@ export default function LoginPage() {
                     value={totpCode}
                     onChange={(e) => setTotpCode(e.target.value)}
                     placeholder="123456"
-                    className="w-full rounded-xl border border-gray-200 bg-gray-50/60 px-4 py-3 text-sm tracking-[0.3em] text-[#0D1B2A] placeholder-gray-400 transition focus:border-[#73BCDD] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#73BCDD]/20"
+                    className="w-full rounded-xl border border-gray-200 bg-gray-50/60 px-4 py-3 text-sm tracking-[0.3em] text-[#0D1B2A] placeholder-gray-400 transition focus:border-[#3B82F6] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3B82F6]/20"
                   />
                 </div>
               )}
@@ -180,9 +180,9 @@ export default function LoginPage() {
             <div className="flex items-center gap-3 my-8">
               <div className="flex-1 h-px bg-gray-100" />
               <div className="flex gap-1">
-                <span className="h-1 w-1 rounded-full bg-[#73BCDD]/40" />
-                <span className="h-1 w-3 rounded-full bg-[#73BCDD]/60" />
-                <span className="h-1 w-1 rounded-full bg-[#73BCDD]/40" />
+                <span className="h-1 w-1 rounded-full bg-[#3B82F6]/40" />
+                <span className="h-1 w-3 rounded-full bg-[#3B82F6]/60" />
+                <span className="h-1 w-1 rounded-full bg-[#3B82F6]/40" />
               </div>
               <div className="flex-1 h-px bg-gray-100" />
             </div>

@@ -2,7 +2,7 @@ import { query } from '@/lib/db/pool'
 import { getAuthUserFromCookies } from '@/lib/auth/middleware'
 import { getActiveClinicId } from '@/lib/clinics/context'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Users, Calendar, DollarSign, UserPlus } from 'lucide-react'
+import { Users, Calendar, DollarSign, UserPlus, Zap } from 'lucide-react'
 import Link from 'next/link'
 import { formatDate } from '@/lib/utils'
 
@@ -204,9 +204,9 @@ export default async function DashboardPage() {
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <QuickAction href="/contacts?new=1" icon="👤" label="New Contact" />
-            <QuickAction href="/calendar" icon="📅" label="Calendar" />
-            <QuickAction href="/settings/ghl" icon="🔗" label="CRM Settings" />
+            <QuickAction href="/contacts?new=1" icon={<UserPlus className="h-6 w-6 text-blue-600" />} label="New Contact" />
+            <QuickAction href="/calendar" icon={<Calendar className="h-6 w-6 text-blue-600" />} label="Calendar" />
+            <QuickAction href="/settings/ghl" icon={<Zap className="h-6 w-6 text-blue-600" />} label="CRM Settings" />
           </div>
         </CardContent>
       </Card>
@@ -238,13 +238,13 @@ function StatCard({ title, value, icon, bg, href }: {
   )
 }
 
-function QuickAction({ href, icon, label }: { href: string; icon: string; label: string }) {
+function QuickAction({ href, icon, label }: { href: string; icon: React.ReactNode; label: string }) {
   return (
     <Link
       href={href}
       className="flex flex-col items-center gap-2 rounded-xl border border-gray-200 bg-white p-4 text-sm font-medium text-gray-700 hover:bg-gray-50 hover:border-blue-200 transition-colors"
     >
-      <span className="text-2xl">{icon}</span>
+      {icon}
       <span>{label}</span>
     </Link>
   )

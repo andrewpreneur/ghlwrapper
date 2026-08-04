@@ -301,7 +301,7 @@ export function ContactsClient({ contacts: initial, total: initialTotal, pageSiz
                         rel="noopener noreferrer"
                         onClick={(e) => e.stopPropagation()}
                         title="Open conversation in CRM"
-                        className="hidden lg:inline-flex shrink-0 rounded p-1 text-[#2a779b] hover:bg-blue-50"
+                        className="hidden lg:inline-flex shrink-0 rounded p-1 text-[#1D4ED8] hover:bg-blue-50"
                       >
                         <MessageCircle className="h-4 w-4" />
                       </a>

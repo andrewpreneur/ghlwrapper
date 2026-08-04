@@ -47,16 +47,16 @@ export function ViewModeToggle({ initialMode }: { initialMode: 'clinic' | 'direc
               onClick={() => setView(o.key)}
               disabled={saving}
               className={`flex items-start gap-3 rounded-xl border p-4 text-left transition-all disabled:opacity-60 ${
-                active ? 'border-[#73BCDD] bg-[#73BCDD]/5 ring-2 ring-[#73BCDD]/20' : 'border-gray-200 hover:border-gray-300'
+                active ? 'border-[#3B82F6] bg-[#3B82F6]/5 ring-2 ring-[#3B82F6]/20' : 'border-gray-200 hover:border-gray-300'
               }`}
             >
-              <div className={`rounded-lg p-2 ${active ? 'bg-[#73BCDD] text-white' : 'bg-gray-100 text-gray-500'}`}>
+              <div className={`rounded-lg p-2 ${active ? 'bg-[#3B82F6] text-white' : 'bg-gray-100 text-gray-500'}`}>
                 <o.icon className="h-5 w-5" />
               </div>
               <div className="min-w-0">
                 <p className="font-semibold text-gray-900 flex items-center gap-2">
                   {o.title}
-                  {active && <span className="text-[10px] font-bold uppercase tracking-wide text-[#2a779b]">Active</span>}
+                  {active && <span className="text-[10px] font-bold uppercase tracking-wide text-[#1D4ED8]">Active</span>}
                 </p>
                 <p className="text-xs text-gray-500 mt-0.5">{o.desc}</p>
               </div>

@@ -872,7 +872,7 @@ function DayView({ date, appointments, onSelect, onCheckIn, checkingIn, crmLocat
                               rel="noopener noreferrer"
                               onClick={(e) => e.stopPropagation()}
                               title="Open contact in CRM"
-                              className="text-sm font-semibold text-gray-900 truncate hover:text-[#2a779b] hover:underline"
+                              className="text-sm font-semibold text-gray-900 truncate hover:text-[#1D4ED8] hover:underline"
                             >
                               {name || 'Unsynced contact'}
                             </a>
@@ -886,7 +886,7 @@ function DayView({ date, appointments, onSelect, onCheckIn, checkingIn, crmLocat
                               rel="noopener noreferrer"
                               onClick={(e) => e.stopPropagation()}
                               title="Open conversation in CRM"
-                              className="hidden lg:inline-flex shrink-0 rounded p-0.5 text-[#2a779b] hover:bg-blue-50"
+                              className="hidden lg:inline-flex shrink-0 rounded p-0.5 text-[#1D4ED8] hover:bg-blue-50"
                             >
                               <MessageCircle className="h-3.5 w-3.5" />
                             </a>
@@ -1108,7 +1108,7 @@ function AppointmentDetail({ appointment, onClose, onCheckIn, checkingIn, crmLoc
                   target="_blank"
                   rel="noopener noreferrer"
                   title="Open contact in CRM"
-                  className="hidden lg:inline-flex shrink-0 rounded p-0.5 text-[#2a779b] hover:bg-blue-50"
+                  className="hidden lg:inline-flex shrink-0 rounded p-0.5 text-[#1D4ED8] hover:bg-blue-50"
                 >
                   <MessageCircle className="h-4 w-4" />
                 </a>
@@ -1119,7 +1119,7 @@ function AppointmentDetail({ appointment, onClose, onCheckIn, checkingIn, crmLoc
         ) : crmUrl ? (
           <div>
             <p className="text-xs text-gray-500 mb-0.5">Contact</p>
-            <a href={crmUrl} target="_blank" rel="noopener noreferrer" className="hidden lg:inline-flex items-center gap-1.5 text-sm font-semibold text-[#2a779b] hover:underline">
+            <a href={crmUrl} target="_blank" rel="noopener noreferrer" className="hidden lg:inline-flex items-center gap-1.5 text-sm font-semibold text-[#1D4ED8] hover:underline">
               <MessageCircle className="h-4 w-4" /> Open in CRM
             </a>
             <p className="text-xs text-gray-400">Not yet synced as a contact</p>

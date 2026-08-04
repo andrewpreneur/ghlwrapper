@@ -47,7 +47,7 @@ export default function ResetPage() {
           <div className="text-center">
             <h1 className="text-xl font-bold text-[#0D1B2A]">Invalid reset link</h1>
             <p className="mt-2 text-sm text-gray-500">This link is missing its token. Request a new one.</p>
-            <a href="/forgot" className="mt-6 inline-block text-sm font-medium text-[#2a779b] hover:underline">Request a new link</a>
+            <a href="/forgot" className="mt-6 inline-block text-sm font-medium text-[#1D4ED8] hover:underline">Request a new link</a>
           </div>
         ) : (
           <>
@@ -56,11 +56,11 @@ export default function ResetPage() {
             <form onSubmit={submit} className="mt-6 space-y-4">
               <div>
                 <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-[#0D1B2A]">New password</label>
-                <input type="password" required value={pw} onChange={(e) => setPw(e.target.value)} className="w-full rounded-xl border border-gray-200 bg-gray-50/60 px-4 py-3 text-sm focus:border-[#73BCDD] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#73BCDD]/20" placeholder="At least 8 characters" />
+                <input type="password" required value={pw} onChange={(e) => setPw(e.target.value)} className="w-full rounded-xl border border-gray-200 bg-gray-50/60 px-4 py-3 text-sm focus:border-[#3B82F6] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3B82F6]/20" placeholder="At least 8 characters" />
               </div>
               <div>
                 <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-[#0D1B2A]">Confirm password</label>
-                <input type="password" required value={pw2} onChange={(e) => setPw2(e.target.value)} className="w-full rounded-xl border border-gray-200 bg-gray-50/60 px-4 py-3 text-sm focus:border-[#73BCDD] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#73BCDD]/20" placeholder="Re-enter password" />
+                <input type="password" required value={pw2} onChange={(e) => setPw2(e.target.value)} className="w-full rounded-xl border border-gray-200 bg-gray-50/60 px-4 py-3 text-sm focus:border-[#3B82F6] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3B82F6]/20" placeholder="Re-enter password" />
               </div>
               {err && <p className="text-sm text-red-600">{err}</p>}
               <button type="submit" disabled={loading} className="w-full rounded-xl bg-[#0D1B2A] py-3 text-sm font-semibold text-white hover:bg-[#132a42] disabled:opacity-60">

@@ -71,7 +71,7 @@ export function ClinicManager({ clinic }: { clinic: Clinic }) {
       <label className="block text-xs font-medium text-gray-600 mb-1">{label}</label>
       <input
         type={opts.type || 'text'} value={form[k]} onChange={set(k)}
-        className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-[#73BCDD] focus:outline-none focus:ring-2 focus:ring-[#73BCDD]/20"
+        className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-[#3B82F6] focus:outline-none focus:ring-2 focus:ring-[#3B82F6]/20"
       />
     </div>
   )
@@ -83,7 +83,7 @@ export function ClinicManager({ clinic }: { clinic: Clinic }) {
       </Link>
 
       <div className="flex items-center gap-4">
-        <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#73BCDD]/10 text-[#2a779b]">
+        <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#3B82F6]/10 text-[#1D4ED8]">
           <Building2 className="h-7 w-7" />
         </div>
         <div>
@@ -141,7 +141,7 @@ function Stat({ icon: Icon, label, value, sub, pct }: { icon: typeof Users; labe
   return (
     <div className="rounded-xl border border-gray-200 bg-white p-4">
       <div className="flex items-center gap-3">
-        <div className="rounded-lg bg-[#73BCDD]/10 p-2 text-[#2a779b]"><Icon className="h-5 w-5" /></div>
+        <div className="rounded-lg bg-[#3B82F6]/10 p-2 text-[#1D4ED8]"><Icon className="h-5 w-5" /></div>
         <div className="min-w-0">
           <p className="text-xs text-gray-400">{label}</p>
           <p className="text-lg font-bold text-gray-900">{value}</p>
@@ -150,7 +150,7 @@ function Stat({ icon: Icon, label, value, sub, pct }: { icon: typeof Users; labe
       {pct != null && (
         <div className="mt-3">
           <div className="h-1.5 w-full rounded-full bg-gray-100">
-            <div className="h-1.5 rounded-full bg-[#73BCDD]" style={{ width: `${pct}%` }} />
+            <div className="h-1.5 rounded-full bg-[#3B82F6]" style={{ width: `${pct}%` }} />
           </div>
           {sub && <p className="mt-1 text-[11px] text-gray-400">{sub}</p>}
         </div>
@@ -204,9 +204,9 @@ function EmailDirectorButton({ clinicId, disabled, emailing, setEmailing }: { cl
             </div>
             <div className="p-5 space-y-3">
               <input value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="Subject"
-                className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-[#73BCDD] focus:outline-none focus:ring-2 focus:ring-[#73BCDD]/20" />
+                className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-[#3B82F6] focus:outline-none focus:ring-2 focus:ring-[#3B82F6]/20" />
               <textarea value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Message…" rows={5}
-                className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-[#73BCDD] focus:outline-none focus:ring-2 focus:ring-[#73BCDD]/20" />
+                className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-[#3B82F6] focus:outline-none focus:ring-2 focus:ring-[#3B82F6]/20" />
               <div className="flex gap-3">
                 <button onClick={() => setOpen(false)} className="flex-1 rounded-lg border border-gray-200 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50">Cancel</button>
                 <button onClick={send} disabled={emailing} className="flex-1 rounded-lg bg-[#0D1B2A] py-2.5 text-sm font-semibold text-white hover:bg-[#1a2f45] disabled:opacity-60">

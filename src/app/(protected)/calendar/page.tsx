@@ -42,6 +42,7 @@ export default async function CalendarPage() {
           LIMIT 1
        ) pat ON TRUE
       WHERE a.appointment_date >= $1 AND a.appointment_date <= $2
+        AND a.status IS DISTINCT FROM 'cancelled'
         AND a.clinic_id IS NOT DISTINCT FROM $3
       ORDER BY a.appointment_date ASC, a.appointment_time ASC`,
     [start, end, cid]

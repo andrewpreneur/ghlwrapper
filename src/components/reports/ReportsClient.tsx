@@ -112,9 +112,9 @@ export function ReportsClient() {
 
       {/* Summary tiles */}
       <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-        <Tile icon={<CalendarCheck className="h-5 w-5 text-[#2a779b]" />} label="Visits" value={String(data?.summary.visits ?? '—')} sub={`${data?.summary.visitsAttended ?? 0} attended`} />
-        <Tile icon={<DollarSign className="h-5 w-5 text-[#2a779b]" />} label="Revenue" value={data ? money(data.summary.revenue) : '—'} sub={`${data?.summary.paymentCount ?? 0} payments`} />
-        <Tile icon={<Users className="h-5 w-5 text-[#2a779b]" />} label="New Contacts" value={String(data?.summary.newContacts ?? '—')} sub="added in period" />
+        <Tile icon={<CalendarCheck className="h-5 w-5 text-[#1D4ED8]" />} label="Visits" value={String(data?.summary.visits ?? '—')} sub={`${data?.summary.visitsAttended ?? 0} attended`} />
+        <Tile icon={<DollarSign className="h-5 w-5 text-[#1D4ED8]" />} label="Revenue" value={data ? money(data.summary.revenue) : '—'} sub={`${data?.summary.paymentCount ?? 0} payments`} />
+        <Tile icon={<Users className="h-5 w-5 text-[#1D4ED8]" />} label="New Contacts" value={String(data?.summary.newContacts ?? '—')} sub="added in period" />
       </div>
 
       {/* Visits by month */}
@@ -157,7 +157,7 @@ export function ReportsClient() {
                 <div key={c.calendar_name} className="flex items-center gap-3">
                   <div className="w-48 shrink-0 text-sm text-gray-700 truncate" title={c.calendar_name}>{c.calendar_name}</div>
                   <div className="flex-1 bg-gray-100 rounded-full h-5 overflow-hidden">
-                    <div className="h-5 rounded-full bg-[#73BCDD]" style={{ width: `${(c.count / max) * 100}%` }} />
+                    <div className="h-5 rounded-full bg-[#3B82F6]" style={{ width: `${(c.count / max) * 100}%` }} />
                   </div>
                   <div className="w-16 shrink-0 text-right text-sm tabular-nums text-gray-600">{c.count}</div>
                 </div>

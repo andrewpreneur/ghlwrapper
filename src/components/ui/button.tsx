@@ -4,16 +4,16 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#73BCDD] disabled:pointer-events-none disabled:opacity-50',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6] disabled:pointer-events-none disabled:opacity-50',
   {
     variants: {
       variant: {
-        default: 'bg-[#73BCDD] text-white hover:bg-[#5aa8cc]',
+        default: 'bg-[#3B82F6] text-white hover:bg-[#2563EB]',
         destructive: 'bg-red-600 text-white hover:bg-red-700',
         outline: 'border border-gray-200 bg-white text-[#141414] hover:bg-gray-50',
         secondary: 'bg-gray-100 text-[#141414] hover:bg-gray-200',
         ghost: 'text-[#141414] hover:bg-gray-100',
-        link: 'text-[#73BCDD] underline-offset-4 hover:underline',
+        link: 'text-[#3B82F6] underline-offset-4 hover:underline',
         success: 'bg-emerald-500 text-white hover:bg-emerald-600',
       },
       size: {

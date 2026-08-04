@@ -53,7 +53,7 @@ export function LocationsAdminClient({ locations: initial, canCreate }: { locati
     <div className="p-6 max-w-5xl mx-auto space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2"><Building2 className="h-6 w-6 text-[#2a779b]" /> Locations</h1>
+          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2"><Building2 className="h-6 w-6 text-[#1D4ED8]" /> Locations</h1>
           <p className="text-sm text-gray-500 mt-0.5">All locations you manage, with CRM &amp; GFE connection status.</p>
         </div>
         {canCreate && <Button size="sm" onClick={() => setShowNew(true)}><Plus className="h-4 w-4" /> New Location</Button>}
@@ -111,7 +111,7 @@ export function LocationsAdminClient({ locations: initial, canCreate }: { locati
                 <ConnDot on={manage.gfe_connected} label={`GFE ${manage.gfe_connected ? 'connected' : 'off'}`} />
               </div>
               <button onClick={() => { setInviteFor(manage); setManage(null) }} className="flex w-full items-center gap-3 rounded-lg border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50">
-                <UserPlus className="h-4 w-4 text-[#2a779b]" /> Invite user
+                <UserPlus className="h-4 w-4 text-[#1D4ED8]" /> Invite user
               </button>
               <Link href={`/director/clinics/${manage.id}`} className="flex w-full items-center gap-3 rounded-lg border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50">
                 <Pencil className="h-4 w-4 text-gray-500" /> Edit name, address &amp; staff

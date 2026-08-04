@@ -3,6 +3,7 @@ import { useEffect, useState, useCallback } from 'react'
 import { Button } from '@/components/ui/button'
 import { RefreshCw, CreditCard, CheckCircle2, Clock, AlertTriangle, ShoppingBag, Repeat, Ticket, Receipt, User, Plus, Trash2, X } from 'lucide-react'
 import { toast } from 'sonner'
+import { NewInvoiceModal } from '@/components/payments/NewInvoiceModal'
 
 interface Order { ghl_order_id: string; contact_name: string | null; amount: number | null; subtotal: number | null; discount: number | null; currency: string | null; status: string | null; payment_status: string | null; total_products: number | null; source_name: string | null; created_at_ghl: string | null }
 interface Invoice { id: string; invoice_number: string | null; contact_name: string | null; amount: number | null; currency: string | null; status: string | null; issue_date: string | null; due_date: string | null; paid_date: string | null; line_items: { name: string; qty: number; amount: number }[] | null }
@@ -45,6 +46,7 @@ export function PaymentsClient() {
   const [statusFilter, setStatusFilter] = useState('')
   const [search, setSearch] = useState('')
   const [newCoupon, setNewCoupon] = useState(false)
+  const [newInvoice, setNewInvoice] = useState(false)
 
   const load = useCallback(async (p: string) => {
     const { start, end } = rangeFor(p)
@@ -90,12 +92,17 @@ export function PaymentsClient() {
     <div className="space-y-5">
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2"><CreditCard className="h-6 w-6 text-[#2a779b]" /> Payments</h1>
+          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2"><CreditCard className="h-6 w-6 text-[#1D4ED8]" /> Payments</h1>
           <p className="text-sm text-gray-500 mt-0.5">Orders, invoices, payments, subscriptions &amp; coupons for this location.</p>
         </div>
-        <Button size="sm" variant="outline" onClick={() => sync(false)} disabled={syncing}>
-          <RefreshCw className={`h-4 w-4 ${syncing ? 'animate-spin' : ''}`} /> {syncing ? 'Syncing…' : 'Sync now'}
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button size="sm" variant="outline" onClick={() => sync(false)} disabled={syncing}>
+            <RefreshCw className={`h-4 w-4 ${syncing ? 'animate-spin' : ''}`} /> {syncing ? 'Syncing…' : 'Sync now'}
+          </Button>
+          <Button size="sm" className="bg-blue-600 text-white hover:bg-blue-700" onClick={() => setNewInvoice(true)}>
+            <Plus className="h-4 w-4" /> New invoice
+          </Button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -108,7 +115,7 @@ export function PaymentsClient() {
       <div className="flex items-center gap-2 flex-wrap">
         {PRESETS.map((p) => (
           <button key={p.key} onClick={() => setPreset(p.key)}
-            className={`rounded-lg px-3 py-1.5 text-xs font-medium border ${preset === p.key ? 'bg-[#2a779b] text-white border-[#2a779b]' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50'}`}>{p.label}</button>
+            className={`rounded-lg px-3 py-1.5 text-xs font-medium border ${preset === p.key ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50'}`}>{p.label}</button>
         ))}
         <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
           <option value="">All statuses</option>
@@ -121,7 +128,7 @@ export function PaymentsClient() {
       <div className="flex items-center gap-1 border-b border-gray-200 overflow-x-auto">
         {tabs.map((t) => (
           <button key={t.key} onClick={() => setTab(t.key)}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2.5 text-sm font-medium border-b-2 -mb-px whitespace-nowrap ${tab === t.key ? 'border-[#2a779b] text-[#2a779b]' : 'border-transparent text-gray-500 hover:text-gray-800'}`}>
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2.5 text-sm font-medium border-b-2 -mb-px whitespace-nowrap ${tab === t.key ? 'border-[#1D4ED8] text-[#1D4ED8]' : 'border-transparent text-gray-500 hover:text-gray-800'}`}>
             <t.icon className="h-4 w-4" /> {t.label} <span className="text-xs text-gray-400">({t.count})</span>
           </button>
         ))}
@@ -181,6 +188,7 @@ export function PaymentsClient() {
       )}
 
       {newCoupon && <NewCouponModal onClose={() => setNewCoupon(false)} onCreated={() => { setNewCoupon(false); sync(true) }} />}
+      {newInvoice && <NewInvoiceModal onClose={() => setNewInvoice(false)} onCreated={() => { setNewInvoice(false); setTab('invoices'); sync(true) }} />}
     </div>
   )
 }

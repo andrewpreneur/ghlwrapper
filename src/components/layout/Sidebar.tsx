@@ -105,7 +105,7 @@ function SuperAdminSwitcher({ clinics, activeClinic, viewMode }: { clinics: Clin
       <button onClick={() => setOpen((v) => !v)} className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-gray-50 transition-colors">
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-bold text-[#141414]">{isAgency ? 'Super-Admin View' : (activeClinic?.name || 'Select location')}</p>
-          <p className="text-[11px] font-medium text-[#73BCDD]">{isAgency ? 'All locations' : 'Location'}</p>
+          <p className="text-[11px] font-medium text-[#3B82F6]">{isAgency ? 'All locations' : 'Location'}</p>
         </div>
         <ChevronsUpDown className="h-4 w-4 shrink-0 text-gray-400" />
       </button>
@@ -114,24 +114,24 @@ function SuperAdminSwitcher({ clinics, activeClinic, viewMode }: { clinics: Clin
         <>
           <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
           <div className="absolute left-0 right-0 top-full z-20 mt-1 max-h-80 overflow-y-auto rounded-xl border border-gray-200 bg-white py-1 shadow-lg">
-            <button onClick={enterAgency} disabled={busy} className={cn('flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm hover:bg-gray-50', isAgency ? 'text-[#2a779b] font-semibold' : 'text-gray-700')}>
-              <Network className="h-4 w-4 shrink-0 text-[#73BCDD]" />
+            <button onClick={enterAgency} disabled={busy} className={cn('flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm hover:bg-gray-50', isAgency ? 'text-[#1D4ED8] font-semibold' : 'text-gray-700')}>
+              <Network className="h-4 w-4 shrink-0 text-[#3B82F6]" />
               <span className="flex-1">Super-Admin View</span>
-              {isAgency && <Check className="h-3.5 w-3.5 text-[#73BCDD]" />}
+              {isAgency && <Check className="h-3.5 w-3.5 text-[#3B82F6]" />}
             </button>
             <p className="px-3 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-gray-400">Locations</p>
             {clinics.map((c) => {
               const active = !isAgency && c.id === activeClinic?.id
               return (
                 <button key={c.id} onClick={() => enterLocation(c.id)} disabled={busy}
-                  className={cn('flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm hover:bg-gray-50', active ? 'text-[#2a779b] font-semibold' : 'text-gray-700')}>
-                  <Building2 className={cn('h-4 w-4 shrink-0', active ? 'text-[#73BCDD]' : 'text-gray-300')} />
+                  className={cn('flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm hover:bg-gray-50', active ? 'text-[#1D4ED8] font-semibold' : 'text-gray-700')}>
+                  <Building2 className={cn('h-4 w-4 shrink-0', active ? 'text-[#3B82F6]' : 'text-gray-300')} />
                   <span className="min-w-0 flex-1 truncate">
                     {c.name}
                     {c.is_primary && <span className="ml-1.5 text-[10px] text-gray-400">· primary</span>}
                     {c.city && <span className="block text-[11px] text-gray-400">{c.city}{c.state ? `, ${c.state}` : ''}</span>}
                   </span>
-                  {active && <Check className="h-3.5 w-3.5 shrink-0 text-[#73BCDD]" />}
+                  {active && <Check className="h-3.5 w-3.5 shrink-0 text-[#3B82F6]" />}
                 </button>
               )
             })}
@@ -229,10 +229,10 @@ export function Sidebar({ user, viewMode, clinics, activeClinic, superAdmin }: S
               data-tour-desc={TAB_DESC[item.href] || ''}
               className={cn(
                 'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
-                active ? 'bg-[#73BCDD]/10 text-[#2a779b] font-semibold' : 'text-gray-500 hover:bg-gray-50 hover:text-[#141414]'
+                active ? 'bg-[#3B82F6]/10 text-[#1D4ED8] font-semibold' : 'text-gray-500 hover:bg-gray-50 hover:text-[#141414]'
               )}
             >
-              <item.icon className={cn('h-4 w-4 shrink-0', active ? 'text-[#73BCDD]' : '')} />
+              <item.icon className={cn('h-4 w-4 shrink-0', active ? 'text-[#3B82F6]' : '')} />
               {item.label}
             </Link>
           )
@@ -246,10 +246,10 @@ export function Sidebar({ user, viewMode, clinics, activeClinic, superAdmin }: S
             href="/settings"
             className={cn(
               'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
-              pathname.startsWith('/settings') ? 'bg-[#73BCDD]/10 text-[#2a779b] font-semibold' : 'text-gray-500 hover:bg-gray-50 hover:text-[#141414]'
+              pathname.startsWith('/settings') ? 'bg-[#3B82F6]/10 text-[#1D4ED8] font-semibold' : 'text-gray-500 hover:bg-gray-50 hover:text-[#141414]'
             )}
           >
-            <Settings className={cn('h-4 w-4 shrink-0', pathname.startsWith('/settings') ? 'text-[#73BCDD]' : '')} />
+            <Settings className={cn('h-4 w-4 shrink-0', pathname.startsWith('/settings') ? 'text-[#3B82F6]' : '')} />
             Settings
           </Link>
         </div>
@@ -259,9 +259,9 @@ export function Sidebar({ user, viewMode, clinics, activeClinic, superAdmin }: S
       <div className="px-3 pb-1">
         <button
           onClick={() => setShowVideo(true)}
-          className="flex w-full items-center gap-3 rounded-lg border border-[#73BCDD]/30 bg-[#73BCDD]/5 px-3 py-2.5 text-sm font-medium text-[#2a779b] transition-colors hover:bg-[#73BCDD]/10"
+          className="flex w-full items-center gap-3 rounded-lg border border-[#3B82F6]/30 bg-[#3B82F6]/5 px-3 py-2.5 text-sm font-medium text-[#1D4ED8] transition-colors hover:bg-[#3B82F6]/10"
         >
-          <PlayCircle className="h-4 w-4 shrink-0 text-[#73BCDD]" />
+          <PlayCircle className="h-4 w-4 shrink-0 text-[#3B82F6]" />
           Video Walkthrough
         </button>
       </div>
@@ -274,7 +274,7 @@ export function Sidebar({ user, viewMode, clinics, activeClinic, superAdmin }: S
           title="Edit my profile"
           className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-gray-50 transition-colors"
         >
-          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#73BCDD] text-sm font-bold text-white shrink-0">
+          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#3B82F6] text-sm font-bold text-white shrink-0">
             {(user.full_name || user.email).slice(0, 2).toUpperCase()}
           </div>
           <div className="min-w-0 flex-1">

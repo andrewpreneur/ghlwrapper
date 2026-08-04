@@ -76,7 +76,7 @@ export default async function ContactDetailPage({ params }: Props) {
               target="_blank"
               rel="noopener noreferrer"
               title="Open conversation in CRM"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#73BCDD]/40 bg-[#73BCDD]/5 px-3 py-2 text-sm font-medium text-[#2a779b] hover:bg-[#73BCDD]/10"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#3B82F6]/40 bg-[#3B82F6]/5 px-3 py-2 text-sm font-medium text-[#1D4ED8] hover:bg-[#3B82F6]/10"
             >
               <MessageCircle className="h-4 w-4" /> Chat
             </a>

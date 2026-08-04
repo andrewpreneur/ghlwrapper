@@ -286,10 +286,12 @@ export class GHLClient {
     return data
   }
 
+  // NOTE: the trailing slash matters — POST /invoices (no slash) 404s.
   async createInvoice(invoiceData: Record<string, unknown>) {
-    const { data } = await this.client.post('/invoices', {
+    const { data } = await this.client.post('/invoices/', {
+      altId: this.locationId,
+      altType: 'location',
       ...invoiceData,
-      locationId: this.locationId,
     })
     return data
   }
@@ -416,6 +418,155 @@ export class GHLClient {
       params: { altId: this.locationId, altType: 'location' },
     })
     return data
+  }
+
+  // ── Conversations (threads) ───────────────────────────────
+  async searchConversations(params: { contactId?: string; query?: string; limit?: number; status?: string; sortBy?: string; sort?: string } = {}): Promise<{ conversations: Record<string, unknown>[]; total: number }> {
+    const { data } = await this.client.get('/conversations/search', {
+      params: { locationId: this.locationId, limit: params.limit || 50, ...params },
+    })
+    return { conversations: data.conversations || [], total: Number(data.total ?? 0) }
+  }
+
+  async getConversation(conversationId: string) {
+    const { data } = await this.client.get(`/conversations/${conversationId}`)
+    return data
+  }
+
+  // ── Opportunities & Pipelines ─────────────────────────────
+  async getPipelines(): Promise<Record<string, unknown>[]> {
+    const { data } = await this.client.get('/opportunities/pipelines', {
+      params: { locationId: this.locationId },
+    })
+    return data.pipelines || []
+  }
+
+  async searchOpportunities(params: { pipeline_id?: string; q?: string; limit?: number; page?: number; status?: string } = {}): Promise<{ opportunities: Record<string, unknown>[]; meta: Record<string, unknown> }> {
+    const { data } = await this.client.get('/opportunities/search', {
+      params: { location_id: this.locationId, limit: params.limit || 100, ...params },
+    })
+    return { opportunities: data.opportunities || [], meta: data.meta || {} }
+  }
+
+  async createOpportunity(body: Record<string, unknown>) {
+    const { data } = await this.client.post('/opportunities/', { locationId: this.locationId, ...body })
+    return data.opportunity || data
+  }
+
+  async updateOpportunity(id: string, updates: Record<string, unknown>) {
+    const { data } = await this.client.put(`/opportunities/${id}`, updates)
+    return data.opportunity || data
+  }
+
+  // Set open|won|lost|abandoned. (Stage moves go through updateOpportunity —
+  // the /status endpoint rejects pipeline/stage fields.)
+  async updateOpportunityStatus(id: string, status: string) {
+    const { data } = await this.client.put(`/opportunities/${id}/status`, { status })
+    return data
+  }
+
+  async deleteOpportunity(id: string) {
+    const { data } = await this.client.delete(`/opportunities/${id}`)
+    return data
+  }
+
+  // ── Products & Prices ─────────────────────────────────────
+  async getProducts(params: { limit?: number; offset?: number; search?: string } = {}): Promise<{ products: Record<string, unknown>[]; total: number }> {
+    const { data } = await this.client.get('/products/', {
+      params: { locationId: this.locationId, limit: params.limit || 100, ...params },
+    })
+    const products = data.products || []
+    const total = Array.isArray(data.total) ? Number(data.total[0]?.total ?? products.length) : Number(data.total ?? products.length)
+    return { products, total }
+  }
+
+  async getProduct(productId: string) {
+    const { data } = await this.client.get(`/products/${productId}`, {
+      params: { locationId: this.locationId },
+    })
+    return data
+  }
+
+  async getProductPrices(productId: string): Promise<Record<string, unknown>[]> {
+    const { data } = await this.client.get(`/products/${productId}/price`, {
+      params: { locationId: this.locationId },
+    })
+    return data.prices || []
+  }
+
+  async createProduct(body: Record<string, unknown>) {
+    const { data } = await this.client.post('/products/', { locationId: this.locationId, ...body })
+    return data
+  }
+
+  async updateProduct(productId: string, body: Record<string, unknown>) {
+    const { data } = await this.client.put(`/products/${productId}`, { locationId: this.locationId, ...body })
+    return data
+  }
+
+  async deleteProduct(productId: string) {
+    const { data } = await this.client.delete(`/products/${productId}`, {
+      params: { locationId: this.locationId },
+    })
+    return data
+  }
+
+  // ── Invoice actions ───────────────────────────────────────
+  async getInvoice(invoiceId: string) {
+    const { data } = await this.client.get(`/invoices/${invoiceId}`, {
+      params: { altId: this.locationId, altType: 'location' },
+    })
+    return data
+  }
+
+  async sendInvoice(invoiceId: string, body: Record<string, unknown> = {}) {
+    const { data } = await this.client.post(`/invoices/${invoiceId}/send`, {
+      altId: this.locationId,
+      altType: 'location',
+      ...body,
+    })
+    return data
+  }
+
+  async recordInvoicePayment(invoiceId: string, body: Record<string, unknown>) {
+    const { data } = await this.client.post(`/invoices/${invoiceId}/record-payment`, {
+      altId: this.locationId,
+      altType: 'location',
+      ...body,
+    })
+    return data
+  }
+
+  // ── Workflows & Forms ─────────────────────────────────────
+  async getWorkflows(): Promise<Record<string, unknown>[]> {
+    const { data } = await this.client.get('/workflows/', {
+      params: { locationId: this.locationId },
+    })
+    return data.workflows || []
+  }
+
+  async addContactToWorkflow(contactId: string, workflowId: string) {
+    const { data } = await this.client.post(`/contacts/${contactId}/workflow/${workflowId}`, {})
+    return data
+  }
+
+  async removeContactFromWorkflow(contactId: string, workflowId: string) {
+    const { data } = await this.client.delete(`/contacts/${contactId}/workflow/${workflowId}`)
+    return data
+  }
+
+  async getForms(params: { limit?: number; skip?: number } = {}): Promise<{ forms: Record<string, unknown>[]; total: number }> {
+    const { data } = await this.client.get('/forms/', {
+      params: { locationId: this.locationId, limit: params.limit || 50, ...params },
+    })
+    return { forms: data.forms || [], total: Number(data.total ?? 0) }
+  }
+
+  async getFormSubmissions(params: { formId?: string; limit?: number; page?: number; startAt?: string; endAt?: string; q?: string } = {}): Promise<{ submissions: Record<string, unknown>[]; meta: Record<string, unknown> }> {
+    const { data } = await this.client.get('/forms/submissions', {
+      params: { locationId: this.locationId, limit: params.limit || 50, ...params },
+    })
+    return { submissions: data.submissions || [], meta: data.meta || {} }
   }
 }
 
