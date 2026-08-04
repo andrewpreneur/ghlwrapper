@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import { motion } from 'motion/react'
 import { Eye, EyeOff } from 'lucide-react'
 import { toast } from 'sonner'
 import { BrandLogo } from '@/components/layout/BrandLogo'
@@ -46,23 +47,45 @@ export default function LoginPage() {
     <div className="min-h-screen flex flex-col items-center justify-center bg-[#fafafa] px-4 py-12">
       <div className="w-full max-w-sm">
 
-        {/* Brand + headline */}
+        {/* Brand + headline — staggered entrance */}
         <div className="flex flex-col items-center text-center mb-8">
-          <BrandLogo size={48} />
+          <motion.div
+            initial={{ opacity: 0, scale: 0.6, y: 8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+          >
+            <BrandLogo size={48} />
+          </motion.div>
           <h1 className="mt-5">
             <DiaTextReveal
               text="Simply SaaS"
-              duration={1.8}
+              duration={1.6}
+              delay={0.35}
+              repeat
+              repeatDelay={3.5}
               startOnView={false}
               className="text-4xl font-bold tracking-tight"
               textColor="#0a0a0a"
             />
           </h1>
-          <p className="mt-2 text-sm text-gray-500">Sign in to your dashboard</p>
+          <motion.p
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.5, duration: 0.4 }}
+            className="mt-2 text-sm text-gray-500"
+          >
+            Sign in to your dashboard
+          </motion.p>
         </div>
 
-        {/* Form card */}
-        <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+        {/* Form card — slides up after the headline, with its own shine */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.25, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          className="relative rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8"
+        >
+          <ShineBorder borderWidth={2} duration={10} shineColor={['#00000014', '#00000059']} />
           <form onSubmit={handleLogin} className="space-y-5">
             {/* Email */}
             <div>
@@ -149,15 +172,20 @@ export default function LoginPage() {
                   'Sign in'
                 )}
               </button>
-              <ShineBorder borderWidth={2} duration={8} shineColor={['#ffffff66', '#ffffff']} />
+              <ShineBorder borderWidth={3} duration={5} shineColor={['#ffffff55', '#ffffffee', '#ffffff55']} />
             </div>
           </form>
-        </div>
+        </motion.div>
 
         {/* Footer */}
-        <p className="mt-8 text-center text-xs text-gray-400">
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.7, duration: 0.5 }}
+          className="mt-8 text-center text-xs text-gray-400"
+        >
           © {new Date().getFullYear()} Simply SaaS · Access is invitation-only.
-        </p>
+        </motion.p>
       </div>
     </div>
   )

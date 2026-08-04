@@ -87,4 +87,29 @@ nobody logged in you need a cron hitting the endpoint:
 
 Without `CRON_SECRET` set, the endpoint only accepts logged-in sessions.
 
+## Agent access — MCP server
+
+Simply SaaS ships an MCP (Model Context Protocol) server so AI agents can
+build and run automation flows and read CRM data from outside the app —
+Claude Code, Claude Desktop, or any MCP-capable system.
+
+1. Enable it with a secret in `.env.local`:
+   ```
+   MCP_SECRET=<64-char hex>   # openssl rand -hex 24
+   ```
+2. Connect a client to `POST {your-host}/api/mcp` (streamable HTTP) with the
+   header `Authorization: Bearer $MCP_SECRET`. For Claude Code:
+   ```bash
+   claude mcp add --transport http simply-saas http://localhost:3000/api/mcp \
+     --header "Authorization: Bearer $MCP_SECRET"
+   ```
+3. Tools exposed: `describe_flow_schema`, `list_flows`, `get_flow`,
+   `create_flow`, `update_flow`, `run_flow`, `get_flow_runs`,
+   `search_contacts`, `list_pipelines`, `list_crm_workflows`. Agents should
+   call `describe_flow_schema` first — it returns the full flow-definition
+   format with an example.
+
+Full connection details, the flow definition JSON reference, and the REST
+equivalents live in [`docs/FLOWS_API.md`](docs/FLOWS_API.md).
+
 See `FEATURES.md` for the full feature reference.

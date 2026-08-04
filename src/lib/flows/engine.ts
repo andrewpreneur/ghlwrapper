@@ -28,6 +28,11 @@ interface ContactRow {
   primary_phone: string | null
   ghl_contact_id: string | null
   tags: string[] | null
+  address_street: string | null
+  address_city: string | null
+  address_state: string | null
+  address_zip: string | null
+  status: string | null
 }
 
 const MAX_STEPS_PER_TICK = 50
@@ -76,12 +81,18 @@ export function nextPath(steps: FlowStep[], path: FlowPath): FlowPath | null {
 function personalize(template: string, contact: ContactRow): string {
   const first = (contact.first_name || '').trim()
   const last = (contact.last_name || '').trim()
+  const address = [contact.address_street, contact.address_city, contact.address_state, contact.address_zip]
+    .map((v) => (v || '').trim()).filter(Boolean).join(', ')
   const map: Record<string, string> = {
     first_name: first || 'there',
     last_name: last,
     full_name: [first, last].filter(Boolean).join(' ') || 'there',
     email: contact.email || '',
     phone: contact.primary_phone || '',
+    address,
+    city: contact.address_city || '',
+    state: contact.address_state || '',
+    zip: contact.address_zip || '',
   }
   return template.replace(/\{\{\s*(\w+)\s*\}\}/g, (m, key: string) => (key.toLowerCase() in map ? map[key.toLowerCase()] : m))
 }
@@ -168,9 +179,12 @@ async function runAction(step: FlowStep, contact: ContactRow, ghl: GHLClient): P
       return 'Opportunity created'
     }
     case 'enroll_crm_workflow': {
-      if (!cfg.workflowId) throw new Error('Pick a CRM workflow')
-      await ghl.addContactToWorkflow(gid, String(cfg.workflowId))
-      return 'Enrolled in CRM workflow'
+      // workflowIds (multi) with workflowId kept for older definitions.
+      const ids = (Array.isArray(cfg.workflowIds) ? cfg.workflowIds : [cfg.workflowId])
+        .map((v) => String(v || '').trim()).filter(Boolean)
+      if (!ids.length) throw new Error('Pick at least one CRM workflow')
+      for (const wid of ids) await ghl.addContactToWorkflow(gid, wid)
+      return `Enrolled in ${ids.length} CRM workflow${ids.length === 1 ? '' : 's'}`
     }
     default:
       throw new Error(`Unknown action: ${step.type}`)
@@ -186,11 +200,16 @@ function evalCondition(step: FlowStep, contact: ContactRow): boolean {
   const check = String(step.config?.check || 'has_email')
   const tag = String(step.config?.tag || '').trim().toLowerCase()
   const tags = (contact.tags || []).map((t) => String(t).toLowerCase())
+  const field = String(step.config?.field || '')
+  const value = String(step.config?.value || '').trim().toLowerCase()
+  const fieldValue = String((contact as unknown as Record<string, unknown>)[field] ?? '').trim().toLowerCase()
   switch (check) {
     case 'has_tag': return !!tag && tags.includes(tag)
     case 'no_tag': return !tag || !tags.includes(tag)
     case 'has_email': return !!contact.email?.trim()
     case 'has_phone': return !!contact.primary_phone?.trim()
+    case 'field_equals': return !!field && fieldValue === value
+    case 'field_contains': return !!field && !!value && fieldValue.includes(value)
     default: return false
   }
 }
@@ -220,7 +239,8 @@ export async function executeRun(run: RunRow): Promise<void> {
   if (!flow) { await finishRun(run.id, 'failed', 'Flow no longer exists'); return }
 
   const { rows: contactRows } = await query<ContactRow>(
-    `SELECT id, first_name, last_name, email, primary_phone, ghl_contact_id, tags
+    `SELECT id, first_name, last_name, email, primary_phone, ghl_contact_id, tags,
+            address_street, address_city, address_state, address_zip, status
        FROM contacts WHERE id = $1 LIMIT 1`, [run.contact_id]
   )
   const contact = contactRows[0]

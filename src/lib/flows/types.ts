@@ -53,6 +53,32 @@ export const CONDITION_CHECKS = [
   { value: 'no_tag', label: 'Contact does not have tag' },
   { value: 'has_email', label: 'Contact has an email' },
   { value: 'has_phone', label: 'Contact has a phone number' },
+  { value: 'field_equals', label: 'Contact field equals…' },
+  { value: 'field_contains', label: 'Contact field contains…' },
+] as const
+
+// Contact fields usable in field_equals / field_contains conditions.
+export const CONDITION_FIELDS = [
+  { value: 'first_name', label: 'First name' },
+  { value: 'last_name', label: 'Last name' },
+  { value: 'email', label: 'Email' },
+  { value: 'primary_phone', label: 'Phone' },
+  { value: 'address_city', label: 'City' },
+  { value: 'address_state', label: 'State' },
+  { value: 'status', label: 'Status' },
+] as const
+
+// Personalization tokens offered by the "Insert value" dropdown. Values are
+// resolved at send time from the CRM-synced contact record.
+export const CUSTOM_VALUE_TOKENS = [
+  { token: '{{full_name}}', label: 'Full name' },
+  { token: '{{first_name}}', label: 'First name' },
+  { token: '{{last_name}}', label: 'Last name' },
+  { token: '{{email}}', label: 'Email' },
+  { token: '{{phone}}', label: 'Phone number' },
+  { token: '{{address}}', label: 'Address (street, city, state, zip)' },
+  { token: '{{city}}', label: 'City' },
+  { token: '{{state}}', label: 'State' },
 ] as const
 export type ConditionCheck = (typeof CONDITION_CHECKS)[number]['value']
 
@@ -122,8 +148,8 @@ export const ACTION_META: ActionMeta[] = [
     ],
   },
   {
-    type: 'enroll_crm_workflow', label: 'Enroll in CRM Workflow', desc: 'Hand the contact to one of your CRM-side workflows.',
-    fields: [{ key: 'workflowId', label: 'CRM workflow', kind: 'select' }],
+    type: 'enroll_crm_workflow', label: 'Enroll in CRM Workflows', desc: 'Hand the contact to one or more of your CRM-side workflows.',
+    fields: [{ key: 'workflowIds', label: 'CRM workflows', kind: 'select' }],
   },
   {
     type: 'wait', label: 'Wait', desc: 'Pause the flow before the next step.',
@@ -139,6 +165,8 @@ export const ACTION_META: ActionMeta[] = [
     fields: [
       { key: 'check', label: 'Condition', kind: 'select', options: CONDITION_CHECKS.map((c) => ({ value: c.value, label: c.label })) },
       { key: 'tag', label: 'Tag', kind: 'text', placeholder: 'vip' },
+      { key: 'field', label: 'Field', kind: 'select', options: CONDITION_FIELDS.map((f) => ({ value: f.value, label: f.label })) },
+      { key: 'value', label: 'Value', kind: 'text' },
     ],
   },
 ]

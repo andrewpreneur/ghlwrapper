@@ -19,6 +19,7 @@ const PUBLIC_PATHS = [
   '/api/admin/migrate',
   '/api/partner',
   '/api/flows/tick',   // external cron; the route enforces CRON_SECRET or a session
+  '/api/mcp',          // agent MCP server; the route enforces MCP_SECRET
 ]
 
 const CANONICAL_HOST = process.env.APP_CANONICAL_HOST || ''

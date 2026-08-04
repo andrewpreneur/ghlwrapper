@@ -1,26 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { query } from '@/lib/db/pool'
 import { requireAuth } from '@/lib/auth/middleware'
-import type { FlowStep } from '@/lib/flows/types'
-import { ACTION_META_BY_TYPE } from '@/lib/flows/types'
+import { validateSteps } from '@/lib/flows/validate'
 
 export const runtime = 'nodejs'
-
-// Recursively validate a steps array (types known, branches well-formed).
-function validateSteps(steps: unknown, depth = 0): string | null {
-  if (!Array.isArray(steps)) return 'steps must be an array'
-  if (depth > 6) return 'flow is nested too deeply'
-  for (const s of steps as FlowStep[]) {
-    if (!s || typeof s !== 'object') return 'invalid step'
-    if (!s.id || typeof s.id !== 'string') return 'step is missing an id'
-    if (!ACTION_META_BY_TYPE[s.type]) return `unknown step type: ${String(s.type)}`
-    if (s.type === 'condition') {
-      const t = validateSteps(s.then ?? [], depth + 1); if (t) return t
-      const e = validateSteps(s.else ?? [], depth + 1); if (e) return e
-    }
-  }
-  return null
-}
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const auth = requireAuth(request)
