@@ -1,11 +1,12 @@
 'use client'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { motion, AnimatePresence } from 'motion/react'
 import { toast } from 'sonner'
 import {
   Workflow as WorkflowIcon, FileText, UserPlus, Search, X, ChevronDown, ChevronRight,
-  ChevronLeft, Loader2, Plug, Inbox, Mail, Calendar,
+  ChevronLeft, Loader2, Plug, Inbox, Mail, Calendar, Zap, Plus, Trash2, ArrowUpRight,
 } from 'lucide-react'
 
 // ── Types ─────────────────────────────────────────────────────
@@ -33,6 +34,14 @@ interface ContactRow {
   last_name: string | null
   email: string | null
   ghl_contact_id: string | null
+}
+interface FlowListItem {
+  id: string
+  name: string
+  status: 'draft' | 'active'
+  total_runs: number | string
+  active_runs: number | string
+  updated_at: string
 }
 
 const PAGE_SIZE = 20
@@ -94,10 +103,11 @@ function NotConnected() {
 
 // ── Main client ───────────────────────────────────────────────
 export function AutomationClient() {
-  const [tab, setTab] = useState<'workflows' | 'forms'>('workflows')
+  const [tab, setTab] = useState<'flows' | 'workflows' | 'forms'>('flows')
   const [notConnected, setNotConnected] = useState(false)
 
   const tabs = [
+    { key: 'flows', label: 'Flows', icon: Zap },
     { key: 'workflows', label: 'Workflows', icon: WorkflowIcon },
     { key: 'forms', label: 'Forms', icon: FileText },
   ] as const
@@ -108,7 +118,7 @@ export function AutomationClient() {
         <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
           <WorkflowIcon className="h-6 w-6 text-[#171717]" /> Automation
         </h1>
-        <p className="text-sm text-gray-500 mt-0.5">CRM workflows and form submissions for this location.</p>
+        <p className="text-sm text-gray-500 mt-0.5">Flows, CRM workflows, and form submissions for this location.</p>
       </div>
 
       <div className="flex items-center gap-1 border-b border-gray-200 overflow-x-auto">
@@ -125,7 +135,7 @@ export function AutomationClient() {
         ))}
       </div>
 
-      {notConnected ? (
+      {notConnected && tab !== 'flows' ? (
         <NotConnected />
       ) : (
         <AnimatePresence mode="wait">
@@ -136,13 +146,235 @@ export function AutomationClient() {
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.15 }}
           >
-            {tab === 'workflows'
-              ? <WorkflowsTab onNotConnected={() => setNotConnected(true)} />
-              : <FormsTab onNotConnected={() => setNotConnected(true)} />}
+            {tab === 'flows'
+              ? <FlowsTab />
+              : tab === 'workflows'
+                ? <WorkflowsTab onNotConnected={() => setNotConnected(true)} />
+                : <FormsTab onNotConnected={() => setNotConnected(true)} />}
           </motion.div>
         </AnimatePresence>
       )}
     </div>
+  )
+}
+
+// ── Flows tab (native automations) ────────────────────────────
+function FlowStatusPill({ status }: { status: 'draft' | 'active' }) {
+  return status === 'active' ? (
+    <span className="inline-block rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700">Active</span>
+  ) : (
+    <span className="inline-block rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">Draft</span>
+  )
+}
+
+function FlowsTab() {
+  const [flows, setFlows] = useState<FlowListItem[] | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [showNew, setShowNew] = useState(false)
+  const [busyId, setBusyId] = useState<string | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    ;(async () => {
+      try {
+        const r = await fetch('/api/flows')
+        const d = await r.json()
+        if (cancelled) return
+        if (!r.ok) throw new Error(d.error || 'Could not load flows')
+        setFlows((d.flows || []) as FlowListItem[])
+      } catch (e: unknown) {
+        if (!cancelled) toast.error((e as Error).message)
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    })()
+    return () => { cancelled = true }
+  }, [])
+
+  async function toggleStatus(f: FlowListItem) {
+    const status = f.status === 'active' ? 'draft' : 'active'
+    setBusyId(f.id)
+    try {
+      const r = await fetch(`/api/flows/${f.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status }),
+      })
+      const d = await r.json()
+      if (!r.ok) throw new Error(d.error || 'Could not update the flow')
+      setFlows((prev) => prev?.map((x) => (x.id === f.id ? { ...x, status } : x)) ?? prev)
+    } catch (e: unknown) {
+      toast.error((e as Error).message)
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  async function remove(f: FlowListItem) {
+    if (!window.confirm(`Delete “${f.name}”? This also removes its run history.`)) return
+    setBusyId(f.id)
+    try {
+      const r = await fetch(`/api/flows/${f.id}`, { method: 'DELETE' })
+      const d = await r.json()
+      if (!r.ok) throw new Error(d.error || 'Could not delete the flow')
+      setFlows((prev) => prev?.filter((x) => x.id !== f.id) ?? prev)
+      toast.success('Flow deleted')
+    } catch (e: unknown) {
+      toast.error((e as Error).message)
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between gap-3 flex-wrap">
+        <p className="text-sm text-gray-500">
+          Flows are automations you build and run right here — no CRM workflow needed.
+        </p>
+        <button
+          onClick={() => setShowNew(true)}
+          className="btn-elevated inline-flex items-center gap-1.5 rounded-lg bg-gray-900 px-3.5 py-2 text-sm font-medium text-white hover:bg-black"
+        >
+          <Plus className="h-4 w-4" /> New Flow
+        </button>
+      </div>
+
+      {loading ? (
+        <Skeleton rows={5} />
+      ) : !flows || flows.length === 0 ? (
+        <Empty icon={Zap} title="No flows yet" text="Build your own automations — no CRM workflow needed." />
+      ) : (
+        <div className="rounded-xl border border-gray-200 bg-white overflow-x-auto">
+          <table className="w-full min-w-[640px] text-sm">
+            <thead>
+              <tr className="bg-gray-50 text-left text-xs uppercase text-gray-500">
+                <th className="px-4 py-2.5">Flow</th>
+                <th className="px-4 py-2.5">Status</th>
+                <th className="px-4 py-2.5">Runs</th>
+                <th className="px-4 py-2.5">Updated</th>
+                <th className="px-4 py-2.5 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-50">
+              {flows.map((f) => {
+                const total = Number(f.total_runs) || 0
+                const active = Number(f.active_runs) || 0
+                return (
+                  <tr key={f.id} className="hover:bg-gray-50">
+                    <td className="px-4 py-3">
+                      <Link href={`/automation/flows/${f.id}`} className="font-medium text-gray-800 hover:underline">
+                        {f.name}
+                      </Link>
+                    </td>
+                    <td className="px-4 py-3"><FlowStatusPill status={f.status} /></td>
+                    <td className="px-4 py-3 text-gray-500 whitespace-nowrap">
+                      {total} total{active > 0 && <span className="text-amber-600"> · {active} active</span>}
+                    </td>
+                    <td className="px-4 py-3 text-gray-500 whitespace-nowrap">{fmtDate(f.updated_at)}</td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center justify-end gap-1.5">
+                        <Link
+                          href={`/automation/flows/${f.id}`}
+                          className="inline-flex items-center gap-1 rounded-lg bg-gray-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-black"
+                        >
+                          Open <ArrowUpRight className="h-3.5 w-3.5" />
+                        </Link>
+                        <button
+                          onClick={() => toggleStatus(f)}
+                          disabled={busyId === f.id}
+                          className="inline-flex items-center rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-50 disabled:opacity-50"
+                        >
+                          {f.status === 'active' ? 'Deactivate' : 'Activate'}
+                        </button>
+                        <button
+                          onClick={() => remove(f)}
+                          disabled={busyId === f.id}
+                          aria-label={`Delete ${f.name}`}
+                          className="inline-flex items-center rounded-lg border border-gray-200 bg-white p-1.5 text-gray-400 hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <AnimatePresence>
+        {showNew && <NewFlowModal onClose={() => setShowNew(false)} />}
+      </AnimatePresence>
+    </div>
+  )
+}
+
+function NewFlowModal({ onClose }: { onClose: () => void }) {
+  const router = useRouter()
+  const [name, setName] = useState('')
+  const [creating, setCreating] = useState(false)
+
+  async function create() {
+    const trimmed = name.trim()
+    if (!trimmed || creating) return
+    setCreating(true)
+    try {
+      const r = await fetch('/api/flows', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: trimmed }),
+      })
+      const d = await r.json()
+      if (!r.ok) throw new Error(d.error || 'Could not create the flow')
+      router.push(`/automation/flows/${d.flow.id}`)
+    } catch (e: unknown) {
+      toast.error((e as Error).message)
+      setCreating(false)
+    }
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      onClick={onClose}
+    >
+      <motion.div
+        initial={{ opacity: 0, scale: 0.96, y: 8 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96, y: 8 }}
+        transition={{ duration: 0.15 }}
+        className="w-full max-w-sm rounded-2xl bg-white shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between border-b border-gray-100 p-5">
+          <h2 className="text-lg font-semibold text-gray-900">New flow</h2>
+          <button onClick={onClose} className="text-gray-400 hover:text-gray-600"><X className="h-5 w-5" /></button>
+        </div>
+        <div className="p-5 space-y-4">
+          <label className="block">
+            <span className="mb-1.5 block text-xs font-medium text-gray-700">Flow name</span>
+            <input
+              autoFocus
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') create() }}
+              placeholder="e.g. New lead follow-up"
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
+            />
+          </label>
+          <button
+            onClick={create}
+            disabled={!name.trim() || creating}
+            className="btn-elevated inline-flex w-full items-center justify-center gap-2 rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-black disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Zap className="h-4 w-4" />}
+            Create flow
+          </button>
+        </div>
+      </motion.div>
+    </motion.div>
   )
 }
 

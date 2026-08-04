@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict Ztddh1xxmlAVrobLwtByzr5mibZXDOud8XsQLArTRgeAxvmfv3Z9IcGqcjTO5Bf
+\restrict kBAXGxhoW8NMJTcWj7moYPmsWKH0NFQQ5JeebxQcHOjFCVIJeASSxFWWxl1dEQn
 
 
 SET statement_timeout = 0;
@@ -193,6 +193,55 @@ CREATE TABLE public.daily_revenue_summary (
     total_revenue numeric(12,2),
     appointment_count integer,
     created_at timestamp with time zone DEFAULT now()
+);
+
+
+--
+-- Name: flow_run_logs; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.flow_run_logs (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    run_id uuid NOT NULL,
+    step_id text,
+    action text NOT NULL,
+    status text NOT NULL,
+    detail text,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
+-- Name: flow_runs; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.flow_runs (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    flow_id uuid NOT NULL,
+    clinic_id uuid,
+    contact_id uuid NOT NULL,
+    status text DEFAULT 'running'::text NOT NULL,
+    pointer jsonb DEFAULT '[0]'::jsonb NOT NULL,
+    next_run_at timestamp with time zone DEFAULT now() NOT NULL,
+    error text,
+    started_at timestamp with time zone DEFAULT now() NOT NULL,
+    finished_at timestamp with time zone
+);
+
+
+--
+-- Name: flows; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.flows (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    clinic_id uuid,
+    name text NOT NULL,
+    status text DEFAULT 'draft'::text NOT NULL,
+    definition jsonb DEFAULT '{"steps": [], "trigger": "manual"}'::jsonb NOT NULL,
+    created_by uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
 
@@ -581,6 +630,30 @@ ALTER TABLE ONLY public.daily_revenue_summary
 
 
 --
+-- Name: flow_run_logs flow_run_logs_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.flow_run_logs
+    ADD CONSTRAINT flow_run_logs_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: flow_runs flow_runs_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.flow_runs
+    ADD CONSTRAINT flow_runs_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: flows flows_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.flows
+    ADD CONSTRAINT flows_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: ghl_appointments_cache ghl_appointments_cache_ghl_event_id_key; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -796,6 +869,13 @@ CREATE INDEX contact_lists_user_idx ON public.contact_lists USING btree (user_id
 
 
 --
+-- Name: flow_runs_due_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX flow_runs_due_idx ON public.flow_runs USING btree (status, next_run_at);
+
+
+--
 -- Name: ghl_appointments_clinic_idx; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -943,6 +1023,22 @@ CREATE UNIQUE INDEX integrations_config_name_clinic_uidx ON public.integrations_
 
 
 --
+-- Name: flow_run_logs flow_run_logs_run_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.flow_run_logs
+    ADD CONSTRAINT flow_run_logs_run_id_fkey FOREIGN KEY (run_id) REFERENCES public.flow_runs(id) ON DELETE CASCADE;
+
+
+--
+-- Name: flow_runs flow_runs_flow_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.flow_runs
+    ADD CONSTRAINT flow_runs_flow_id_fkey FOREIGN KEY (flow_id) REFERENCES public.flows(id) ON DELETE CASCADE;
+
+
+--
 -- Name: ghl_appointments_cache ghl_appointments_cache_patient_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1007,5 +1103,5 @@ CREATE POLICY emr_api_patients ON public.contacts TO emr_api USING (true) WITH C
 -- PostgreSQL database dump complete
 --
 
-\unrestrict Ztddh1xxmlAVrobLwtByzr5mibZXDOud8XsQLArTRgeAxvmfv3Z9IcGqcjTO5Bf
+\unrestrict kBAXGxhoW8NMJTcWj7moYPmsWKH0NFQQ5JeebxQcHOjFCVIJeASSxFWWxl1dEQn
 

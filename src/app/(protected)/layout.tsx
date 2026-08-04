@@ -6,6 +6,7 @@ import { canAccess } from '@/lib/auth/permissions'
 import { NavShell } from '@/components/layout/NavShell'
 import { SessionKeeper } from '@/components/auth/SessionKeeper'
 import { AutoSync } from '@/components/sync/AutoSync'
+import { FlowTicker } from '@/components/flows/FlowTicker'
 import { OnboardingTour } from '@/components/onboarding/OnboardingTour'
 import { AccountSetup } from '@/components/account/AccountSetup'
 import { getClinicContext, getActiveClinicId, isSuperAdmin } from '@/lib/clinics/context'
@@ -86,6 +87,7 @@ export default async function ProtectedLayout({ children }: { children: React.Re
     >
       <SessionKeeper />
       <AutoSync />
+      <FlowTicker />
       <AccountSetup hasName={!!(safeProfile as UserProfile).full_name} />
       <OnboardingTour />
       {children}

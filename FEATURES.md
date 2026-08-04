@@ -72,6 +72,13 @@ Every feature below was tested end-to-end against a live demo CRM account.
 
 ## Automation
 
+- **Flows — a native visual workflow builder.** Build your own automations directly on the CRM API, no CRM-side workflow needed. A GHL-style vertical canvas: Manual Trigger at the top, "+" buttons insert steps anywhere, click a step to configure it in a side panel, and everything autosaves as you edit.
+  - **Actions:** Send SMS / Email / Instagram DM / Facebook message / WhatsApp, Add/Remove tags, Add note, Create task, Create opportunity (pipeline + stage + value), and Enroll in CRM workflow (bridge to CRM-side automations).
+  - **Logic:** **Wait** (minutes / hours / days) and **If / Else** branches (has tag, doesn't have tag, has email, has phone) rendered as side-by-side Yes/No columns that rejoin the chain.
+  - **Personalization:** message and note bodies support `{{first_name}}`, `{{last_name}}`, `{{full_name}}`, `{{email}}`, `{{phone}}`.
+  - **Manual trigger:** hit Run, pick contacts (searchable multi-select, CRM-linked only, up to 100), and the flow starts immediately.
+  - **Durable runs:** executions live in Postgres and survive restarts — a Wait parks the run and a background ticker resumes it when due. Contacts already mid-flow are skipped on re-run.
+  - **Run history:** per-flow Runs panel with live status (running + time to next step, completed, failed with the real error) and a step-by-step log for every contact.
 - **Workflows tab** — every CRM workflow with published/draft status; **Add contact** enrolls any CRM-linked contact into a workflow (the canonical way to fire CRM automations from outside).
 - **Forms tab** — form list plus a paginated, searchable **submissions** browser with expandable rows showing every submitted field.
 

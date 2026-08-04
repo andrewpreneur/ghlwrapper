@@ -126,6 +126,19 @@ export class GHLClient {
     return data
   }
 
+  async removeContactTags(contactId: string, tags: string[]) {
+    const { data } = await this.client.delete(`/contacts/${contactId}/tags`, { data: { tags } })
+    return data
+  }
+
+  async createContactTask(contactId: string, task: { title: string; body?: string; dueDate?: string; assignedTo?: string }) {
+    const { data } = await this.client.post(`/contacts/${contactId}/tasks`, {
+      completed: false,
+      ...task,
+    })
+    return data
+  }
+
   // ── Calendars & Appointments ──────────────────────────────
   // GET /calendars/ — all calendars for the location
   // showDrafted=true ensures personal/draft calendars are included
