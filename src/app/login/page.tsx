@@ -56,7 +56,7 @@ export default function LoginPage() {
             <BrandLogo size={48} />
           </motion.div>
           <h1 className="mt-5">
-            <span className="animate-text-sweep text-4xl font-bold tracking-tight">
+            <span className="animate-text-reveal text-4xl font-bold tracking-tight">
               Simply SaaS
             </span>
           </h1>
@@ -66,7 +66,7 @@ export default function LoginPage() {
             transition={{ delay: 0.5, duration: 0.4 }}
             className="mt-2 text-sm text-gray-500"
           >
-            Sign in to your dashboard
+            The easiest open source GHL Wrapper
           </motion.p>
         </div>
 

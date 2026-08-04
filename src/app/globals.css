@@ -19,30 +19,29 @@
   --color-ink-muted: #737373;
 }
 
-/* Wordmark sweep — a color band travels across the text, then it reads as
-   solid ink. Pure CSS so no JS lifecycle can strand it mid-animation; with
-   animations disabled the resting frame is plain dark text. */
-@keyframes text-sweep {
-  0%   { background-position: 100% 0; }
-  55%  { background-position: -100% 0; }
-  100% { background-position: -100% 0; }
+/* Wordmark reveal — runs ONCE on load: a color band wipes across, revealing
+   the text, which then stays solid ink. Left of the band = ink (revealed),
+   right of the band = transparent (not yet revealed). Pure CSS. */
+@keyframes text-reveal {
+  from { background-position: 100% 0; }
+  to   { background-position: 0% 0; }
 }
-.animate-text-sweep {
+.animate-text-reveal {
   background-image: linear-gradient(
     100deg,
     #0a0a0a 0%, #0a0a0a 38%,
     #c679c4 44%, #fa3d1d 48%, #ffb005 52%, #0358f7 58%,
-    #0a0a0a 64%, #0a0a0a 100%
+    transparent 64%, transparent 100%
   );
   background-size: 250% 100%;
   background-position: 100% 0;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: text-sweep 4.5s ease-in-out infinite;
+  animation: text-reveal 1.8s cubic-bezier(0.4, 0, 0.2, 1) 0.3s 1 both;
 }
 @media (prefers-reduced-motion: reduce) {
-  .animate-text-sweep { animation: none; }
+  .animate-text-reveal { animation: none; background-position: 0% 0; }
 }
 
 /* Shine border (Magic UI) — plain CSS so the utility always exists. */
