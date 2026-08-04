@@ -34,7 +34,7 @@ function cleanProvider(name?: string | null): string | null {
 // Deterministic event color: hash the service name (or calendar id) into a
 // fixed palette so events keep their visual variety without a hardcoded
 // service list.
-const EVENT_COLORS = ['#3B82F6', '#6366F1', '#10B981', '#F97316', '#EF4444', '#8B5CF6', '#06B6D4', '#F59E0B', '#84CC16', '#EC4899', '#0EA5E9', '#A855F7']
+const EVENT_COLORS = ['#171717', '#6366F1', '#10B981', '#F97316', '#EF4444', '#8B5CF6', '#06B6D4', '#F59E0B', '#84CC16', '#EC4899', '#0EA5E9', '#A855F7']
 
 function getEventColor(key: string | null): string {
   if (!key) return '#6B7280'
@@ -269,7 +269,7 @@ export function CalendarClient({ appointments: initial, crmLocationId }: Calenda
                   key={v}
                   onClick={() => setView(v)}
                   className={`px-4 py-2 text-sm font-medium capitalize ${
-                    view === v ? 'bg-blue-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'
+                    view === v ? 'bg-gray-900 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'
                   }`}
                 >
                   {v}
@@ -341,8 +341,8 @@ export function CalendarClient({ appointments: initial, crmLocationId }: Calenda
 
       {/* Synced-appointments walkthrough banner */}
       {synced && synced.list[synced.idx] && (
-        <div className="flex items-center justify-between flex-wrap gap-3 border-b border-blue-100 bg-blue-50 px-4 sm:px-6 py-2">
-          <p className="text-sm text-blue-900 min-w-0">
+        <div className="flex items-center justify-between flex-wrap gap-3 border-b border-gray-200 bg-gray-100 px-4 sm:px-6 py-2">
+          <p className="text-sm text-gray-900 min-w-0">
             <span className="font-semibold">Synced from CRM</span> — viewing{' '}
             <span className="font-semibold">{synced.idx + 1}</span> of {synced.list.length}:{' '}
             {synced.list[synced.idx].contacts?.first_name || 'Appointment'}{' '}
@@ -351,13 +351,13 @@ export function CalendarClient({ appointments: initial, crmLocationId }: Calenda
             {synced.list[synced.idx].appointment_time ? ` at ${synced.list[synced.idx].appointment_time?.slice(0, 5)}` : ''}
           </p>
           <div className="flex items-center gap-1">
-            <button onClick={() => stepSynced(-1)} disabled={synced.idx === 0} className="rounded p-1 hover:bg-blue-100 disabled:opacity-30" title="Previous">
-              <ChevronLeft className="h-4 w-4 text-blue-700" />
+            <button onClick={() => stepSynced(-1)} disabled={synced.idx === 0} className="rounded p-1 hover:bg-gray-200 disabled:opacity-30" title="Previous">
+              <ChevronLeft className="h-4 w-4 text-gray-900" />
             </button>
-            <button onClick={() => stepSynced(1)} disabled={synced.idx === synced.list.length - 1} className="rounded p-1 hover:bg-blue-100 disabled:opacity-30" title="Next">
-              <ChevronRight className="h-4 w-4 text-blue-700" />
+            <button onClick={() => stepSynced(1)} disabled={synced.idx === synced.list.length - 1} className="rounded p-1 hover:bg-gray-200 disabled:opacity-30" title="Next">
+              <ChevronRight className="h-4 w-4 text-gray-900" />
             </button>
-            <button onClick={() => setSynced(null)} className="ml-2 text-xs font-medium text-blue-700 hover:underline">Done</button>
+            <button onClick={() => setSynced(null)} className="ml-2 text-xs font-medium text-gray-900 hover:underline">Done</button>
           </div>
         </div>
       )}
@@ -401,8 +401,8 @@ export function CalendarClient({ appointments: initial, crmLocationId }: Calenda
             <div className="space-y-3 mb-6">
               <div className="text-sm font-semibold text-gray-700">Today&apos;s Stats</div>
               <div className="grid grid-cols-2 gap-2">
-                <div className="rounded-lg bg-blue-50 p-3 text-center">
-                  <div className="text-2xl font-bold text-blue-600">{todayCount}</div>
+                <div className="rounded-lg bg-gray-100 p-3 text-center">
+                  <div className="text-2xl font-bold text-gray-900">{todayCount}</div>
                   <div className="text-xs text-gray-500">Appointments</div>
                 </div>
                 <div className="rounded-lg bg-green-50 p-3 text-center">
@@ -605,7 +605,7 @@ function BookingModal({
           <div className="relative">
             <label className="block text-sm font-medium text-gray-700 mb-1">Contact</label>
             {selectedContact ? (
-              <div className="flex items-center justify-between rounded-lg border border-gray-300 px-3 py-2.5 bg-blue-50">
+              <div className="flex items-center justify-between rounded-lg border border-gray-300 px-3 py-2.5 bg-gray-100">
                 <div>
                   <p className="text-sm font-medium text-gray-900">{selectedContact.first_name} {selectedContact.last_name}</p>
                   {selectedContact.email && <p className="text-xs text-gray-500">{selectedContact.email}</p>}
@@ -628,7 +628,7 @@ function BookingModal({
                     onFocus={() => { setShowContactDropdown(true); if (contactResults.length === 0) loadContacts(contactQuery) }}
                     onBlur={() => { setTimeout(() => setShowContactDropdown(false), 150) }}
                     placeholder="Search or click to see all contacts…"
-                    className="w-full pl-9 pr-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full pl-9 pr-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
                   />
                   {showContactDropdown && contactResults.length > 0 && (
                     <div className="absolute z-10 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-lg max-h-56 overflow-y-auto">
@@ -658,7 +658,7 @@ function BookingModal({
                 <button
                   type="button"
                   onClick={() => setShowNewContact(true)}
-                  className="shrink-0 inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2.5 text-sm font-medium text-white hover:bg-blue-700 transition-colors"
+                  className="shrink-0 inline-flex items-center gap-1.5 rounded-lg bg-gray-900 px-3 py-2.5 text-sm font-medium text-white hover:bg-black transition-colors"
                 >
                   <UserPlus className="h-4 w-4" /> New Contact
                 </button>
@@ -679,7 +679,7 @@ function BookingModal({
               <select
                 value={calendarId}
                 onChange={(e) => setCalendarId(e.target.value)}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
                 required
               >
                 {calendars.map((cal) => (
@@ -706,7 +706,7 @@ function BookingModal({
               <select
                 value={date}
                 onChange={(e) => { setDate(e.target.value); setSelectedSlot('') }}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
               >
                 {availableDates.map((d) => (
                   <option key={d} value={d}>
@@ -733,7 +733,7 @@ function BookingModal({
                         type="button"
                         onClick={() => setSelectedSlot(slot)}
                         className={`rounded-lg border px-2 py-1.5 text-xs font-medium transition-colors ${
-                          sel ? 'border-blue-600 bg-blue-600 text-white' : 'border-gray-200 text-gray-700 hover:bg-gray-50'
+                          sel ? 'border-gray-900 bg-gray-900 text-white' : 'border-gray-200 text-gray-700 hover:bg-gray-50'
                         }`}
                       >
                         {format(parseISO(slot), 'h:mm a')}
@@ -751,7 +751,7 @@ function BookingModal({
             <select
               value={duration}
               onChange={(e) => setDuration(Number(e.target.value))}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
             >
               {[15, 30, 45, 60, 90, 120].map((d) => (
                 <option key={d} value={d}>{d} minutes</option>
@@ -767,7 +767,7 @@ function BookingModal({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Consultation, Follow-up, Onboarding call"
-              className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
             />
           </div>
 
@@ -782,7 +782,7 @@ function BookingModal({
             <button
               type="submit"
               disabled={submitting || !selectedContact || !calendarId || !selectedSlot}
-              className="flex-1 py-2.5 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-50"
+              className="flex-1 py-2.5 bg-gray-900 text-white rounded-lg text-sm font-medium hover:bg-black disabled:opacity-50"
             >
               {submitting ? 'Booking...' : 'Book Appointment'}
             </button>
@@ -857,7 +857,7 @@ function DayView({ date, appointments, onSelect, onCheckIn, checkingIn, crmLocat
                     ref={isHighlighted ? highlightRef : undefined}
                     onClick={() => onSelect(appt)}
                     className={`rounded-lg p-2 cursor-pointer hover:opacity-90 transition-all ${
-                      isHighlighted ? 'ring-2 ring-blue-500 ring-offset-1 shadow-md animate-pulse' : ''
+                      isHighlighted ? 'ring-2 ring-gray-900 ring-offset-1 shadow-md animate-pulse' : ''
                     }`}
                     style={{ borderLeft: `4px solid ${color}`, backgroundColor: `${color}18` }}
                   >
@@ -872,7 +872,7 @@ function DayView({ date, appointments, onSelect, onCheckIn, checkingIn, crmLocat
                               rel="noopener noreferrer"
                               onClick={(e) => e.stopPropagation()}
                               title="Open contact in CRM"
-                              className="text-sm font-semibold text-gray-900 truncate hover:text-[#1D4ED8] hover:underline"
+                              className="text-sm font-semibold text-gray-900 truncate hover:text-[#0a0a0a] hover:underline"
                             >
                               {name || 'Unsynced contact'}
                             </a>
@@ -886,7 +886,7 @@ function DayView({ date, appointments, onSelect, onCheckIn, checkingIn, crmLocat
                               rel="noopener noreferrer"
                               onClick={(e) => e.stopPropagation()}
                               title="Open conversation in CRM"
-                              className="hidden lg:inline-flex shrink-0 rounded p-0.5 text-[#1D4ED8] hover:bg-blue-50"
+                              className="hidden lg:inline-flex shrink-0 rounded p-0.5 text-[#0a0a0a] hover:bg-gray-100"
                             >
                               <MessageCircle className="h-3.5 w-3.5" />
                             </a>
@@ -949,11 +949,11 @@ function WeekView({ currentDate, appointments, onDayClick, onSelect }: {
             key={day.toISOString()}
             onClick={() => onDayClick(day)}
             className={`p-3 text-center cursor-pointer hover:bg-gray-50 border-r last:border-r-0 border-gray-100 ${
-              isSameDay(day, new Date()) ? 'bg-blue-50' : ''
+              isSameDay(day, new Date()) ? 'bg-gray-100' : ''
             }`}
           >
             <p className="text-xs text-gray-500 uppercase">{format(day, 'EEE')}</p>
-            <p className={`text-lg font-semibold mt-0.5 ${isSameDay(day, new Date()) ? 'text-blue-600' : 'text-gray-900'}`}>
+            <p className={`text-lg font-semibold mt-0.5 ${isSameDay(day, new Date()) ? 'text-gray-900' : 'text-gray-900'}`}>
               {format(day, 'd')}
             </p>
             <p className="text-xs text-gray-400">
@@ -1026,10 +1026,10 @@ function MonthView({ currentDate, appointments, onDayClick, highlightIds, focusD
               key={day.toISOString()}
               onClick={() => onDayClick(day)}
               className={`min-h-24 p-2 cursor-pointer transition-all ${!isCurrentMonth ? 'opacity-40' : ''} ${
-                isFocus ? 'bg-blue-50 ring-2 ring-inset ring-blue-500 animate-pulse' : hasSynced ? 'bg-blue-50/60' : 'hover:bg-gray-50'
+                isFocus ? 'bg-gray-100 ring-2 ring-inset ring-gray-900 animate-pulse' : hasSynced ? 'bg-gray-100/60' : 'hover:bg-gray-50'
               }`}
             >
-              <p className={`text-sm font-medium mb-1 ${isToday ? 'text-blue-600 font-bold' : 'text-gray-700'}`}>
+              <p className={`text-sm font-medium mb-1 ${isToday ? 'text-gray-900 font-bold' : 'text-gray-700'}`}>
                 {format(day, 'd')}
               </p>
               {dayAppts.slice(0, 2).map((appt) => {
@@ -1038,7 +1038,7 @@ function MonthView({ currentDate, appointments, onDayClick, highlightIds, focusD
                 return (
                   <div
                     key={appt.id}
-                    className={`text-xs rounded px-1 py-0.5 mb-0.5 truncate ${isHi ? 'ring-1 ring-blue-500 font-semibold' : ''}`}
+                    className={`text-xs rounded px-1 py-0.5 mb-0.5 truncate ${isHi ? 'ring-1 ring-gray-900 font-semibold' : ''}`}
                     style={{ backgroundColor: `${color}20`, color }}
                   >
                     {appt.appointment_time?.slice(0, 5)} {appt.contacts?.first_name || ''}
@@ -1061,7 +1061,7 @@ function ArrivalBadge({ status }: { status: string | null }) {
   if (!status) return null
   const map: Record<string, { label: string; cls: string }> = {
     'checked-in': { label: 'Checked In', cls: 'bg-green-100 text-green-700' },
-    'on-time': { label: 'On Time', cls: 'bg-blue-100 text-blue-700' },
+    'on-time': { label: 'On Time', cls: 'bg-gray-200 text-gray-900' },
     'late': { label: 'Late', cls: 'bg-red-100 text-red-700' },
     'early': { label: 'Early', cls: 'bg-yellow-100 text-yellow-700' },
   }
@@ -1099,7 +1099,7 @@ function AppointmentDetail({ appointment, onClose, onCheckIn, checkingIn, crmLoc
           <div>
             <p className="text-xs text-gray-500 mb-0.5">Contact</p>
             <div className="flex items-center gap-2">
-              <Link href={`/contacts/${appointment.contact_id || contact.id}`} className="text-sm font-semibold text-blue-600 hover:underline">
+              <Link href={`/contacts/${appointment.contact_id || contact.id}`} className="text-sm font-semibold text-gray-900 hover:underline">
                 {contact.first_name} {contact.last_name}
               </Link>
               {crmUrl && (
@@ -1108,7 +1108,7 @@ function AppointmentDetail({ appointment, onClose, onCheckIn, checkingIn, crmLoc
                   target="_blank"
                   rel="noopener noreferrer"
                   title="Open contact in CRM"
-                  className="hidden lg:inline-flex shrink-0 rounded p-0.5 text-[#1D4ED8] hover:bg-blue-50"
+                  className="hidden lg:inline-flex shrink-0 rounded p-0.5 text-[#0a0a0a] hover:bg-gray-100"
                 >
                   <MessageCircle className="h-4 w-4" />
                 </a>
@@ -1119,7 +1119,7 @@ function AppointmentDetail({ appointment, onClose, onCheckIn, checkingIn, crmLoc
         ) : crmUrl ? (
           <div>
             <p className="text-xs text-gray-500 mb-0.5">Contact</p>
-            <a href={crmUrl} target="_blank" rel="noopener noreferrer" className="hidden lg:inline-flex items-center gap-1.5 text-sm font-semibold text-[#1D4ED8] hover:underline">
+            <a href={crmUrl} target="_blank" rel="noopener noreferrer" className="hidden lg:inline-flex items-center gap-1.5 text-sm font-semibold text-[#0a0a0a] hover:underline">
               <MessageCircle className="h-4 w-4" /> Open in CRM
             </a>
             <p className="text-xs text-gray-400">Not yet synced as a contact</p>
@@ -1142,7 +1142,7 @@ function AppointmentDetail({ appointment, onClose, onCheckIn, checkingIn, crmLoc
               value={appointment.provider_user_id || ''}
               disabled={busy}
               onChange={(e) => e.target.value && onReassign(appointment, e.target.value)}
-              className="w-full rounded-lg border border-gray-300 px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
+              className="w-full rounded-lg border border-gray-300 px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 disabled:opacity-50"
             >
               <option value="">{providerLabel ? 'Reassign to…' : 'Assign provider…'}</option>
               {staff.map((s) => (

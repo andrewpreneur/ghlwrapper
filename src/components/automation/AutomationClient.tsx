@@ -84,7 +84,7 @@ function NotConnected() {
       <p className="mt-1 text-sm text-gray-400">Connect your CRM in Settings to see workflows and forms.</p>
       <Link
         href="/settings/ghl"
-        className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+        className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-black"
       >
         Connect your CRM in Settings
       </Link>
@@ -106,7 +106,7 @@ export function AutomationClient() {
     <div className="space-y-5">
       <div>
         <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-          <WorkflowIcon className="h-6 w-6 text-[#3B82F6]" /> Automation
+          <WorkflowIcon className="h-6 w-6 text-[#171717]" /> Automation
         </h1>
         <p className="text-sm text-gray-500 mt-0.5">CRM workflows and form submissions for this location.</p>
       </div>
@@ -117,7 +117,7 @@ export function AutomationClient() {
             key={t.key}
             onClick={() => setTab(t.key)}
             className={`inline-flex items-center gap-1.5 px-3.5 py-2.5 text-sm font-medium border-b-2 -mb-px whitespace-nowrap ${
-              tab === t.key ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-800'
+              tab === t.key ? 'border-gray-900 text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-800'
             }`}
           >
             <t.icon className="h-4 w-4" /> {t.label}
@@ -203,7 +203,7 @@ function WorkflowsTab({ onNotConnected }: { onNotConnected: () => void }) {
                   <td className="px-4 py-3 text-right">
                     <button
                       onClick={() => setPicker(w)}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-gray-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-black"
                     >
                       <UserPlus className="h-3.5 w-3.5" /> Add contact
                     </button>
@@ -298,7 +298,7 @@ function ContactPickerModal({ workflow, onClose }: { workflow: Workflow; onClose
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search contacts by name, email, or phone…"
-              className="w-full rounded-lg border border-gray-300 pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full rounded-lg border border-gray-300 pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
             />
           </div>
 
@@ -325,9 +325,9 @@ function ContactPickerModal({ workflow, onClose }: { workflow: Workflow; onClose
                       {c.email && <span className="block text-xs text-gray-400 truncate">{c.email}</span>}
                     </span>
                     {addingId === c.id ? (
-                      <Loader2 className="h-4 w-4 shrink-0 animate-spin text-blue-600" />
+                      <Loader2 className="h-4 w-4 shrink-0 animate-spin text-gray-900" />
                     ) : linked ? (
-                      <UserPlus className="h-4 w-4 shrink-0 text-[#3B82F6]" />
+                      <UserPlus className="h-4 w-4 shrink-0 text-[#171717]" />
                     ) : (
                       <span className="shrink-0 text-[10px] uppercase tracking-wide text-gray-400">Not in CRM</span>
                     )}
@@ -387,10 +387,10 @@ function FormsTab({ onNotConnected }: { onNotConnected: () => void }) {
               key={f.id}
               onClick={() => setSelected(f)}
               className={`w-full flex items-center gap-2 rounded-lg px-3 py-2 text-left text-sm ${
-                selected?.id === f.id ? 'bg-blue-50 text-blue-700 font-medium' : 'text-gray-700 hover:bg-gray-50'
+                selected?.id === f.id ? 'bg-gray-100 text-gray-900 font-medium' : 'text-gray-700 hover:bg-gray-50'
               }`}
             >
-              <FileText className={`h-4 w-4 shrink-0 ${selected?.id === f.id ? 'text-blue-600' : 'text-gray-400'}`} />
+              <FileText className={`h-4 w-4 shrink-0 ${selected?.id === f.id ? 'text-gray-900' : 'text-gray-400'}`} />
               <span className="truncate">{f.name || 'Untitled form'}</span>
             </button>
           ))}
@@ -458,7 +458,7 @@ function SubmissionsPanel({ form, onNotConnected }: { form: FormItem; onNotConne
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search submissions…"
-            className="w-full rounded-lg border border-gray-200 pl-9 pr-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full rounded-lg border border-gray-200 pl-9 pr-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
           />
         </div>
       </div>

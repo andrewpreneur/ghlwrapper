@@ -39,8 +39,9 @@ Every feature below was tested end-to-end against a live demo CRM account.
 ## Conversations
 
 - **Two-pane inbox** of every CRM conversation (SMS, email, social) with search, unread badges, and relative timestamps.
-- **Thread view** — inbound/outbound bubbles, message-type chips, auto-scroll, and 15-second live polling of the open thread.
-- **Composer** — send SMS or Email (with subject) directly to the contact; optimistic sends, ⌘/Ctrl+Enter shortcut.
+- **Thread view** — inbound/outbound bubbles, platform chips (SMS, Email, Instagram, Facebook, WhatsApp, Live Chat), auto-scroll, and 15-second live polling of the open thread.
+- **Platform-aware composer** — send on the channels the contact actually has: SMS/Email always when a phone/email exists, and Instagram, Facebook, or WhatsApp only when the thread came from that platform. Instagram/Facebook show a messaging-window warning when the contact's last message is older than 7 days, and the CRM's real error is surfaced if a send is rejected.
+- **In-app chat everywhere** — every chat icon (contact rows, contact detail) opens the conversation inside Simply SaaS; if no conversation exists yet, a New Conversation pane lets you start one on any available channel. External CRM chat links are gone.
 - Mobile: list ↔ thread navigation with a back button.
 
 ## Calendar & appointments
@@ -89,11 +90,18 @@ Every feature below was tested end-to-end against a live demo CRM account.
 - Audit log of sensitive actions.
 - **Partner API** — API-key-protected server-to-server endpoints for provisioning locations, users, and CRM connections.
 
+## Feature switches
+
+- **Per-location feature toggles** — turn Conversations, Opportunities, Calendar, Payments, Products, Automation, or Reports on/off for each location, from that location's Settings or from the Agency view (Locations → Features). Disabled modules disappear from navigation and their URLs redirect.
+
 ## Design & UX
 
-- Clean, modern UI: professional blue palette with a deal-green accent, consistent card/shadow/radius system, Lucide SVG icons throughout.
-- **Framer Motion** (`motion`) animations — staggered list entrances, modal pop-ins, kanban card motion — plus global page transitions, shimmer skeletons, and press feedback. `prefers-reduced-motion` respected.
-- Fully responsive: off-canvas sidebar, stacked panes, horizontally scrolling kanban, and adaptive tables on mobile.
+- Clean, modern monochrome UI: whites and blacks with a deal-green accent, elevated buttons with soft shadows and hover lift, consistent card/radius system, Lucide SVG icons throughout.
+- **Framer Motion** (`motion`) animations — an animated navigation pill that springs between items, staggered list entrances, modal pop-ins, kanban card motion — plus global page transitions, shimmer skeletons, and press feedback. `prefers-reduced-motion` respected.
+- **Movable navigation** — dock the nav to the left, top, right, or bottom of the screen on desktop (the preference is remembered per browser).
+- **Animated login** — the "Simply SaaS" wordmark reveals with a gradient sweep and the sign-in button carries an animated shine border.
+- Multi-location admins work in **Agency View** (rename of the old director view) with per-location switching.
+- Fully responsive: off-canvas drawer nav on mobile, stacked panes, horizontally scrolling kanban, and adaptive tables.
 - The CRM is always called "CRM" in the UI — never a vendor name.
 
 ---

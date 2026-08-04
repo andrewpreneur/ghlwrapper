@@ -2,8 +2,6 @@ import { query } from '@/lib/db/pool'
 import { notFound } from 'next/navigation'
 import { formatDate, fullName } from '@/lib/utils'
 import { EditableField } from '@/components/contacts/EditableField'
-import { getGhlLocationId } from '@/lib/ghl/inviteWebhook'
-import { crmContactUrl } from '@/lib/crm/contactUrl'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import Link from 'next/link'
@@ -37,9 +35,6 @@ export default async function ContactDetailPage({ params }: Props) {
 
   if (!contact) notFound()
 
-  const crmLocationId = await getGhlLocationId()
-  const crmUrl = crmContactUrl(crmLocationId, contact.ghl_contact_id)
-
   return (
     <div className="p-6 space-y-6">
       {/* Back */}
@@ -51,7 +46,7 @@ export default async function ContactDetailPage({ params }: Props) {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
         <div className="flex items-center gap-4 min-w-0">
-          <div className="h-14 w-14 sm:h-16 sm:w-16 shrink-0 rounded-full bg-blue-100 flex items-center justify-center text-lg sm:text-xl font-bold text-blue-600">
+          <div className="h-14 w-14 sm:h-16 sm:w-16 shrink-0 rounded-full bg-gray-200 flex items-center justify-center text-lg sm:text-xl font-bold text-gray-900">
             {contact.first_name[0]}{contact.last_name[0]}
           </div>
           <div className="min-w-0">
@@ -70,17 +65,13 @@ export default async function ContactDetailPage({ params }: Props) {
           </div>
         </div>
         <div className="flex items-center flex-wrap gap-2 shrink-0">
-          {crmUrl && (
-            <a
-              href={crmUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              title="Open conversation in CRM"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#3B82F6]/40 bg-[#3B82F6]/5 px-3 py-2 text-sm font-medium text-[#1D4ED8] hover:bg-[#3B82F6]/10"
-            >
-              <MessageCircle className="h-4 w-4" /> Chat
-            </a>
-          )}
+          <Link
+            href={`/conversations?contactId=${id}`}
+            title="Open conversation"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#171717]/40 bg-[#171717]/5 px-3 py-2 text-sm font-medium text-[#0a0a0a] hover:bg-[#171717]/10"
+          >
+            <MessageCircle className="h-4 w-4" /> Chat
+          </Link>
           <CrmQuickActions context="contact" contactId={contact.ghl_contact_id || undefined} />
           <ContactActionButtons contact={contact} />
         </div>
@@ -112,7 +103,7 @@ export default async function ContactDetailPage({ params }: Props) {
             <CardHeader>
               <CardTitle className="flex items-center justify-between">
                 <span className="flex items-center gap-2"><CreditCard className="h-4 w-4" /> Recent Payments</span>
-                <Link href="/payments" className="text-sm text-blue-600 hover:text-blue-700 font-normal">
+                <Link href="/payments" className="text-sm text-gray-900 hover:text-gray-900 font-normal">
                   View all →
                 </Link>
               </CardTitle>
@@ -151,7 +142,7 @@ export default async function ContactDetailPage({ params }: Props) {
             <CardContent className="space-y-2">
               <Link
                 href={`/calendar?contactId=${id}`}
-                className="w-full flex items-center gap-2 px-4 py-2.5 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700"
+                className="w-full flex items-center gap-2 px-4 py-2.5 rounded-lg bg-gray-900 text-white text-sm font-medium hover:bg-black"
               >
                 <Calendar className="h-4 w-4" /> View Schedule
               </Link>

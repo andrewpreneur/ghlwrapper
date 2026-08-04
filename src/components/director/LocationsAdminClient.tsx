@@ -1,9 +1,10 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Building2, Plus, X, Settings2, UserPlus, Pencil, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
+import { FEATURE_TOGGLES, FeatureToggleRow } from '@/components/settings/FeatureTogglesCard'
 
 interface Location {
   id: string
@@ -18,7 +19,6 @@ interface Location {
   contact_count: number
   staff_count: number
   crm_connected: boolean
-  gfe_connected: boolean
 }
 
 function ConnDot({ on, label }: { on: boolean; label: string }) {
@@ -33,6 +33,7 @@ export function LocationsAdminClient({ locations: initial, canCreate }: { locati
   const [locations, setLocations] = useState(initial)
   const [manage, setManage] = useState<Location | null>(null)
   const [inviteFor, setInviteFor] = useState<Location | null>(null)
+  const [featuresFor, setFeaturesFor] = useState<Location | null>(null)
   const [showNew, setShowNew] = useState(false)
   const [confirmDel, setConfirmDel] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -53,8 +54,8 @@ export function LocationsAdminClient({ locations: initial, canCreate }: { locati
     <div className="p-6 max-w-5xl mx-auto space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2"><Building2 className="h-6 w-6 text-[#1D4ED8]" /> Locations</h1>
-          <p className="text-sm text-gray-500 mt-0.5">All locations you manage, with CRM &amp; GFE connection status.</p>
+          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2"><Building2 className="h-6 w-6 text-[#0a0a0a]" /> Locations</h1>
+          <p className="text-sm text-gray-500 mt-0.5">All locations you manage, with CRM connection status.</p>
         </div>
         {canCreate && <Button size="sm" onClick={() => setShowNew(true)}><Plus className="h-4 w-4" /> New Location</Button>}
       </div>
@@ -67,7 +68,6 @@ export function LocationsAdminClient({ locations: initial, canCreate }: { locati
               <th className="px-4 py-3">Contacts</th>
               <th className="px-4 py-3">Staff</th>
               <th className="px-4 py-3">CRM</th>
-              <th className="px-4 py-3">GFE</th>
               <th className="px-4 py-3 text-right">Manage</th>
             </tr>
           </thead>
@@ -81,9 +81,11 @@ export function LocationsAdminClient({ locations: initial, canCreate }: { locati
                 <td className="px-4 py-3 text-sm text-gray-700">{l.contact_count}</td>
                 <td className="px-4 py-3 text-sm text-gray-700">{l.staff_count}</td>
                 <td className="px-4 py-3"><ConnDot on={l.crm_connected} label={l.crm_connected ? 'Connected' : 'Not connected'} /></td>
-                <td className="px-4 py-3"><ConnDot on={l.gfe_connected} label={l.gfe_connected ? 'Connected' : 'Not connected'} /></td>
                 <td className="px-4 py-3 text-right">
-                  <Button size="sm" variant="outline" onClick={() => setManage(l)}><Settings2 className="h-3.5 w-3.5" /> Manage</Button>
+                  <div className="inline-flex items-center gap-2">
+                    <Button size="sm" variant="outline" onClick={() => setFeaturesFor(l)} title="Features"><Settings2 className="h-3.5 w-3.5" /> Features</Button>
+                    <Button size="sm" variant="outline" onClick={() => setManage(l)}><Pencil className="h-3.5 w-3.5" /> Manage</Button>
+                  </div>
                 </td>
               </tr>
             ))}
@@ -108,10 +110,9 @@ export function LocationsAdminClient({ locations: initial, canCreate }: { locati
             <div className="p-4 space-y-2">
               <div className="flex gap-2 pb-1">
                 <ConnDot on={manage.crm_connected} label={`CRM ${manage.crm_connected ? 'connected' : 'off'}`} />
-                <ConnDot on={manage.gfe_connected} label={`GFE ${manage.gfe_connected ? 'connected' : 'off'}`} />
               </div>
               <button onClick={() => { setInviteFor(manage); setManage(null) }} className="flex w-full items-center gap-3 rounded-lg border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50">
-                <UserPlus className="h-4 w-4 text-[#1D4ED8]" /> Invite user
+                <UserPlus className="h-4 w-4 text-[#0a0a0a]" /> Invite user
               </button>
               <Link href={`/director/clinics/${manage.id}`} className="flex w-full items-center gap-3 rounded-lg border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50">
                 <Pencil className="h-4 w-4 text-gray-500" /> Edit name, address &amp; staff
@@ -132,8 +133,74 @@ export function LocationsAdminClient({ locations: initial, canCreate }: { locati
         </div>
       )}
 
+      {featuresFor && <FeaturesModal location={featuresFor} onClose={() => setFeaturesFor(null)} />}
       {inviteFor && <InviteUserModal location={inviteFor} onClose={() => setInviteFor(null)} />}
       {showNew && <NewLocationModal onClose={() => setShowNew(false)} onCreated={(loc) => { setLocations((ls) => [...ls, loc]); setShowNew(false) }} />}
+    </div>
+  )
+}
+
+function FeaturesModal({ location, onClose }: { location: Location; onClose: () => void }) {
+  const [features, setFeatures] = useState<Record<string, boolean> | null>(null)
+  const [failed, setFailed] = useState(false)
+
+  useEffect(() => {
+    let cancelled = false
+    fetch(`/api/clinics/${location.id}/features`)
+      .then(async (r) => {
+        const d = await r.json()
+        if (!r.ok) throw new Error(d.error || 'Failed to load features')
+        if (!cancelled) setFeatures(d.features || {})
+      })
+      .catch(() => { if (!cancelled) setFailed(true) })
+    return () => { cancelled = true }
+  }, [location.id])
+
+  async function toggle(key: string) {
+    if (!features) return
+    const next = !(features[key] ?? true)
+    const prev = features
+    setFeatures({ ...features, [key]: next }) // optimistic
+    try {
+      const r = await fetch(`/api/clinics/${location.id}/features`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ [key]: next }),
+      })
+      const d = await r.json()
+      if (!r.ok) throw new Error(d.error || 'Update failed')
+      setFeatures(d.features || { ...prev, [key]: next })
+    } catch (e: unknown) {
+      setFeatures(prev) // revert
+      toast.error((e as Error).message)
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
+      <div className="w-full max-w-md rounded-2xl bg-white shadow-2xl flex flex-col max-h-[90vh]" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between border-b border-gray-100 p-5 shrink-0">
+          <div><h2 className="text-lg font-semibold">Features</h2><p className="text-xs text-gray-400">{location.name}</p></div>
+          <button onClick={onClose} className="text-gray-400 hover:text-gray-600"><X className="h-5 w-5" /></button>
+        </div>
+        <div className="p-5 overflow-y-auto">
+          {failed ? (
+            <p className="py-3 text-sm text-gray-400">Could not load features.</p>
+          ) : (
+            <div className="divide-y divide-gray-100">
+              {FEATURE_TOGGLES.map((f) => (
+                <FeatureToggleRow
+                  key={f.key}
+                  feature={f}
+                  on={features ? (features[f.key] ?? true) : true}
+                  disabled={!features}
+                  onToggle={() => toggle(f.key)}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   )
 }
@@ -163,10 +230,10 @@ function InviteUserModal({ location, onClose }: { location: Location; onClose: (
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600"><X className="h-5 w-5" /></button>
         </div>
         <form onSubmit={submit} className="p-5 space-y-3">
-          <div><label className="block text-xs font-medium text-gray-500 mb-1">Email</label><input type="email" required value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" /></div>
-          <div><label className="block text-xs font-medium text-gray-500 mb-1">Full name</label><input value={form.full_name} onChange={(e) => setForm((f) => ({ ...f, full_name: e.target.value }))} className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" /></div>
+          <div><label className="block text-xs font-medium text-gray-500 mb-1">Email</label><input type="email" required value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900" /></div>
+          <div><label className="block text-xs font-medium text-gray-500 mb-1">Full name</label><input value={form.full_name} onChange={(e) => setForm((f) => ({ ...f, full_name: e.target.value }))} className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900" /></div>
           <div><label className="block text-xs font-medium text-gray-500 mb-1">Role</label>
-            <select value={form.role} onChange={(e) => setForm((f) => ({ ...f, role: e.target.value }))} className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <select value={form.role} onChange={(e) => setForm((f) => ({ ...f, role: e.target.value }))} className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900">
               {['Admin', 'Provider', 'Staff'].map((r) => <option key={r}>{r}</option>)}
             </select>
           </div>
@@ -191,7 +258,7 @@ function NewLocationModal({ onClose, onCreated }: { onClose: () => void; onCreat
       const d = await res.json()
       if (!res.ok) throw new Error(d.error || 'Create failed')
       const c = d.clinic || d
-      onCreated({ ...c, contact_count: 0, staff_count: 0, crm_connected: false, gfe_connected: false })
+      onCreated({ ...c, contact_count: 0, staff_count: 0, crm_connected: false })
       toast.success('Location created')
     } catch (e: unknown) { toast.error((e as Error).message) } finally { setSaving(false) }
   }
@@ -203,16 +270,16 @@ function NewLocationModal({ onClose, onCreated }: { onClose: () => void; onCreat
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600"><X className="h-5 w-5" /></button>
         </div>
         <form onSubmit={submit} className="p-5 space-y-3 overflow-y-auto">
-          <div><label className="block text-xs font-medium text-gray-500 mb-1">Name <span className="text-red-500">*</span></label><input required value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" /></div>
-          <div><label className="block text-xs font-medium text-gray-500 mb-1">Street</label><input value={form.address_street} onChange={(e) => setForm((f) => ({ ...f, address_street: e.target.value }))} className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" /></div>
+          <div><label className="block text-xs font-medium text-gray-500 mb-1">Name <span className="text-red-500">*</span></label><input required value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900" /></div>
+          <div><label className="block text-xs font-medium text-gray-500 mb-1">Street</label><input value={form.address_street} onChange={(e) => setForm((f) => ({ ...f, address_street: e.target.value }))} className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900" /></div>
           <div className="grid grid-cols-3 gap-2">
-            <div><label className="block text-xs font-medium text-gray-500 mb-1">City</label><input value={form.city} onChange={(e) => setForm((f) => ({ ...f, city: e.target.value }))} className="w-full rounded-md border border-gray-300 px-2 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" /></div>
-            <div><label className="block text-xs font-medium text-gray-500 mb-1">State</label><input value={form.state} onChange={(e) => setForm((f) => ({ ...f, state: e.target.value }))} className="w-full rounded-md border border-gray-300 px-2 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" /></div>
-            <div><label className="block text-xs font-medium text-gray-500 mb-1">Zip</label><input value={form.zip} onChange={(e) => setForm((f) => ({ ...f, zip: e.target.value }))} className="w-full rounded-md border border-gray-300 px-2 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" /></div>
+            <div><label className="block text-xs font-medium text-gray-500 mb-1">City</label><input value={form.city} onChange={(e) => setForm((f) => ({ ...f, city: e.target.value }))} className="w-full rounded-md border border-gray-300 px-2 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900" /></div>
+            <div><label className="block text-xs font-medium text-gray-500 mb-1">State</label><input value={form.state} onChange={(e) => setForm((f) => ({ ...f, state: e.target.value }))} className="w-full rounded-md border border-gray-300 px-2 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900" /></div>
+            <div><label className="block text-xs font-medium text-gray-500 mb-1">Zip</label><input value={form.zip} onChange={(e) => setForm((f) => ({ ...f, zip: e.target.value }))} className="w-full rounded-md border border-gray-300 px-2 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900" /></div>
           </div>
           <div className="grid grid-cols-2 gap-2">
-            <div><label className="block text-xs font-medium text-gray-500 mb-1">Email</label><input type="email" value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" /></div>
-            <div><label className="block text-xs font-medium text-gray-500 mb-1">Phone</label><input value={form.phone} onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))} className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" /></div>
+            <div><label className="block text-xs font-medium text-gray-500 mb-1">Email</label><input type="email" value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900" /></div>
+            <div><label className="block text-xs font-medium text-gray-500 mb-1">Phone</label><input value={form.phone} onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))} className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900" /></div>
           </div>
           <div className="flex gap-3 pt-1">
             <Button type="button" variant="outline" onClick={onClose} className="flex-1">Cancel</Button>

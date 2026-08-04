@@ -19,7 +19,7 @@ export function PaymentsTabs() {
             key={t.href}
             href={t.href}
             className={`inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium border-b-2 -mb-px whitespace-nowrap transition-colors ${
-              active ? 'border-[#1D4ED8] text-[#1D4ED8]' : 'border-transparent text-gray-500 hover:text-gray-800'
+              active ? 'border-[#0a0a0a] text-[#0a0a0a]' : 'border-transparent text-gray-500 hover:text-gray-800'
             }`}
           >
             <t.icon className="h-4 w-4" /> {t.label}

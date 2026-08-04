@@ -103,7 +103,7 @@ export default function GHLSettingsPage() {
         <h1 className="text-2xl font-bold text-gray-900">CRM Integration</h1>
         <p className="text-sm text-gray-500 mt-1">Connect your CRM account to sync contacts, appointments, and enable communications.</p>
         {status?.clinicName && (
-          <p className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-blue-50 border border-blue-200 px-3 py-1.5 text-sm text-blue-800">
+          <p className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-gray-100 border border-gray-300 px-3 py-1.5 text-sm text-gray-800">
             <Link2 className="h-4 w-4" /> Configuring CRM for <strong>{status.clinicName}</strong>
           </p>
         )}
@@ -228,7 +228,7 @@ export default function GHLSettingsPage() {
                     {diagnosis.write.ok ? <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" /> : <XCircle className="h-4 w-4 shrink-0 mt-0.5" />}
                     <span><span className="font-semibold">Write (push):</span> {diagnosis.write.detail}</span>
                   </div>
-                  <div className="flex items-start gap-2 rounded-lg bg-blue-50 p-3 text-sm text-blue-900">
+                  <div className="flex items-start gap-2 rounded-lg bg-gray-100 p-3 text-sm text-gray-900">
                     <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
                     <span>{diagnosis.verdict}</span>
                   </div>

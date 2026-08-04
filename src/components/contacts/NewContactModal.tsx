@@ -91,7 +91,7 @@ export function NewContactModal({ onClose, onCreated }: NewContactModalProps) {
             <select
               value={form.preferred_contact_method}
               onChange={(e) => set('preferred_contact_method', e.target.value)}
-              className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
             >
               <option>SMS</option>
               <option>Email</option>

@@ -126,7 +126,7 @@ export function UsersClient({ users: initial, clinics = [] }: Props) {
               <tr key={user.id} className={`hover:bg-gray-50 ${inactive ? 'opacity-60' : ''}`}>
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-3">
-                    <div className="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center text-xs font-bold text-blue-600">
+                    <div className="h-8 w-8 rounded-full bg-gray-200 flex items-center justify-center text-xs font-bold text-gray-900">
                       {(user.full_name || user.email).slice(0, 2).toUpperCase()}
                     </div>
                     <span className="text-sm font-medium text-gray-900">{user.full_name || '—'}</span>
@@ -137,7 +137,7 @@ export function UsersClient({ users: initial, clinics = [] }: Props) {
                   <select
                     value={user.role}
                     onChange={(e) => changeRole(user.id, e.target.value)}
-                    className="rounded-md border border-gray-200 bg-white px-2 py-1 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="rounded-md border border-gray-200 bg-white px-2 py-1 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-gray-900"
                   >
                     {ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
                   </select>
@@ -147,7 +147,7 @@ export function UsersClient({ users: initial, clinics = [] }: Props) {
                     <select
                       value={(user as { practice_id?: string | null }).practice_id || ''}
                       onChange={(e) => changeClinic(user.id, e.target.value)}
-                      className="rounded-md border border-gray-200 bg-white px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="rounded-md border border-gray-200 bg-white px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
                       title="The location this user logs into"
                     >
                       <option value="">— None —</option>
@@ -300,7 +300,7 @@ function EditUserModal({ user, clinics, onClose, onSaved }: { user: ManagedUser;
             <select
               value={form.clinic_id}
               onChange={(e) => set('clinic_id', e.target.value)}
-              className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
             >
               <option value="">— No location —</option>
               {clinics.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -314,7 +314,7 @@ function EditUserModal({ user, clinics, onClose, onSaved }: { user: ManagedUser;
               <div className="max-h-40 overflow-y-auto rounded-lg border border-gray-200 divide-y divide-gray-50">
                 {clinics.map((c) => (
                   <label key={c.id} className="flex items-center gap-2.5 px-3 py-2 text-sm cursor-pointer hover:bg-gray-50">
-                    <input type="checkbox" checked={(locAccess || []).includes(c.id)} onChange={() => toggleLoc(c.id)} className="h-4 w-4 rounded text-blue-600" />
+                    <input type="checkbox" checked={(locAccess || []).includes(c.id)} onChange={() => toggleLoc(c.id)} className="h-4 w-4 rounded text-gray-900" />
                     <span className="text-gray-800">{c.name}</span>
                   </label>
                 ))}
@@ -407,14 +407,14 @@ function BulkInviteModal({ clinics, onClose }: { clinics: Clinic[]; onClose: () 
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <Label>Location</Label>
-                <select value={clinicId} onChange={(e) => setClinicId(e.target.value)} className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                <select value={clinicId} onChange={(e) => setClinicId(e.target.value)} className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-gray-900 focus:outline-none">
                   {clinics.length === 0 && <option value="">No locations</option>}
                   {clinics.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </select>
               </div>
               <div>
                 <Label>Role</Label>
-                <select value={role} onChange={(e) => setRole(e.target.value)} className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                <select value={role} onChange={(e) => setRole(e.target.value)} className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-gray-900 focus:outline-none">
                   <option value="Staff">Staff</option><option value="Provider">Provider</option><option value="Admin">Admin</option>
                 </select>
               </div>
@@ -425,13 +425,13 @@ function BulkInviteModal({ clinics, onClose }: { clinics: Clinic[]; onClose: () 
                 value={raw}
                 onChange={(e) => setRaw(e.target.value)}
                 rows={8}
-                className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm font-mono focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm font-mono focus:ring-2 focus:ring-gray-900 focus:outline-none"
                 placeholder={"jane@clinic.com\nJohn Doe, john@clinic.com\nMaria Lopez <maria@clinic.com>"}
               />
               <p className="mt-1 text-xs text-gray-500">{uniqueCount} email{uniqueCount === 1 ? '' : 's'} detected</p>
             </div>
             <div className="flex items-start gap-2 rounded-lg bg-gray-50 border border-gray-200 px-3 py-2">
-              <ShieldCheck className="h-4 w-4 shrink-0 text-[#1D4ED8] mt-0.5" />
+              <ShieldCheck className="h-4 w-4 shrink-0 text-[#0a0a0a] mt-0.5" />
               <p className="text-xs text-gray-600">Each person is <span className="font-medium">created in Simply SaaS</span> at the selected location and role, and sent to your CRM invite workflow. They finish setup from the invite they receive.</p>
             </div>
             <div className="flex gap-3 pt-1">
@@ -487,7 +487,7 @@ function PasswordModal({ user, onClose }: { user: ManagedUser; onClose: () => vo
           <div>
             <Label>New Password</Label>
             <Input type="text" value={password} onChange={(e) => setPassword(e.target.value)} className="mt-1 font-mono" placeholder="At least 8 characters" />
-            <button type="button" onClick={generate} className="mt-2 text-xs font-medium text-[#1D4ED8] hover:underline">Generate a strong password</button>
+            <button type="button" onClick={generate} className="mt-2 text-xs font-medium text-[#0a0a0a] hover:underline">Generate a strong password</button>
           </div>
           <div className="flex gap-3 pt-1">
             <Button type="button" variant="outline" onClick={onClose} className="flex-1">Cancel</Button>
@@ -563,21 +563,21 @@ function InviteModal({ clinics, onClose, onDone }: { clinics: Clinic[]; onClose:
             </div>
             <div>
               <Label>Role</Label>
-              <select value={form.role} onChange={(e) => set('role', e.target.value)} className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+              <select value={form.role} onChange={(e) => set('role', e.target.value)} className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-gray-900 focus:outline-none">
                 <option value="Staff">Staff</option><option value="Provider">Provider</option><option value="Admin">Admin</option>
               </select>
             </div>
             {clinics.length > 0 && (
               <div>
                 <Label>Location <span className="text-gray-400 font-normal">(optional)</span></Label>
-                <select value={form.clinic_id} onChange={(e) => set('clinic_id', e.target.value)} className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                <select value={form.clinic_id} onChange={(e) => set('clinic_id', e.target.value)} className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-gray-900 focus:outline-none">
                   <option value="">— No home location —</option>
                   {clinics.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </select>
               </div>
             )}
             <div className="flex items-start gap-2 rounded-lg bg-gray-50 border border-gray-200 px-3 py-2">
-              <ShieldCheck className="h-4 w-4 shrink-0 text-[#1D4ED8] mt-0.5" />
+              <ShieldCheck className="h-4 w-4 shrink-0 text-[#0a0a0a] mt-0.5" />
               <p className="text-xs text-gray-600"><span className="font-medium">{form.role} can access:</span> {modulesForRole(form.role).map((m) => m.label).join(', ')}</p>
             </div>
             <div>

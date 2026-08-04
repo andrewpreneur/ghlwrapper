@@ -248,7 +248,7 @@ export function OpportunitiesClient() {
           </p>
           <Link
             href="/settings/ghl"
-            className="mt-5 inline-flex items-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+            className="mt-5 inline-flex items-center rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-black"
           >
             Connect your CRM in Settings
           </Link>
@@ -304,7 +304,7 @@ export function OpportunitiesClient() {
             <select
               value={activePipelineId}
               onChange={(e) => fetchBoard(e.target.value)}
-              className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
             >
               {pipelines.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -351,7 +351,7 @@ export function OpportunitiesClient() {
                   setDraggingId(null)
                 }}
                 className={`flex w-[280px] min-w-[280px] shrink-0 snap-start flex-col rounded-xl border bg-gray-50 transition-colors ${
-                  isOver ? 'border-blue-400 bg-blue-50/60' : 'border-gray-200'
+                  isOver ? 'border-gray-900 bg-gray-100/60' : 'border-gray-200'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 border-b border-gray-200 px-3 py-2.5">
@@ -660,7 +660,7 @@ function NewOpportunityModal({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Website redesign — Acme Co."
-              className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
             />
           </div>
 
@@ -670,7 +670,7 @@ function NewOpportunityModal({
               <select
                 value={stageId}
                 onChange={(e) => setStageId(e.target.value)}
-                className="mt-1 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="mt-1 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
               >
                 {stages.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -688,7 +688,7 @@ function NewOpportunityModal({
                 value={value}
                 onChange={(e) => setValue(e.target.value)}
                 placeholder="0"
-                className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
               />
             </div>
           </div>
@@ -723,7 +723,7 @@ function NewOpportunityModal({
                   value={contactQuery}
                   onChange={(e) => setContactQuery(e.target.value)}
                   placeholder="Search contacts by name or email..."
-                  className="w-full rounded-md border border-gray-300 py-2 pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full rounded-md border border-gray-300 py-2 pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
                 />
                 {contactQuery.trim() && (
                   <div className="absolute z-10 mt-1 max-h-56 w-full overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-lg">
@@ -761,7 +761,7 @@ function NewOpportunityModal({
             <button
               type="submit"
               disabled={saving}
-              className="flex-1 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:pointer-events-none disabled:opacity-50"
+              className="flex-1 rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-black disabled:pointer-events-none disabled:opacity-50"
             >
               {saving ? 'Creating...' : 'Create Opportunity'}
             </button>

@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict z4pvMdCDgmDD2FFZK6MUNHJMcFYbTYKBWSAuNM17bcqkstYe90XHWuQa7l1Hmvf
+\restrict Ztddh1xxmlAVrobLwtByzr5mibZXDOud8XsQLArTRgeAxvmfv3Z9IcGqcjTO5Bf
 
 
 SET statement_timeout = 0;
@@ -100,7 +100,8 @@ CREATE TABLE public.clinics (
     revenue_goal numeric(12,2),
     status character varying(50) DEFAULT 'active'::character varying,
     created_at timestamp with time zone DEFAULT now(),
-    updated_at timestamp with time zone DEFAULT now()
+    updated_at timestamp with time zone DEFAULT now(),
+    features jsonb
 );
 
 
@@ -118,6 +119,20 @@ CREATE TABLE public.communication_templates (
     active boolean DEFAULT true,
     created_at timestamp with time zone DEFAULT now(),
     updated_at timestamp with time zone DEFAULT now()
+);
+
+
+--
+-- Name: contact_lists; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.contact_lists (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    user_id uuid NOT NULL,
+    clinic_id uuid,
+    name text NOT NULL,
+    filters jsonb DEFAULT '[]'::jsonb NOT NULL,
+    created_at timestamp with time zone DEFAULT now()
 );
 
 
@@ -526,6 +541,14 @@ ALTER TABLE ONLY public.communication_templates
 
 
 --
+-- Name: contact_lists contact_lists_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.contact_lists
+    ADD CONSTRAINT contact_lists_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: crm_link_patterns crm_link_patterns_link_key_key; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -766,6 +789,13 @@ ALTER TABLE ONLY public.users
 
 
 --
+-- Name: contact_lists_user_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX contact_lists_user_idx ON public.contact_lists USING btree (user_id);
+
+
+--
 -- Name: ghl_appointments_clinic_idx; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -977,5 +1007,5 @@ CREATE POLICY emr_api_patients ON public.contacts TO emr_api USING (true) WITH C
 -- PostgreSQL database dump complete
 --
 
-\unrestrict z4pvMdCDgmDD2FFZK6MUNHJMcFYbTYKBWSAuNM17bcqkstYe90XHWuQa7l1Hmvf
+\unrestrict Ztddh1xxmlAVrobLwtByzr5mibZXDOud8XsQLArTRgeAxvmfv3Z9IcGqcjTO5Bf
 

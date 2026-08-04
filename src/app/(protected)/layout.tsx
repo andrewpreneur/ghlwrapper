@@ -3,13 +3,25 @@ import { headers } from 'next/headers'
 import { query } from '@/lib/db/pool'
 import { getAuthUserFromCookies } from '@/lib/auth/middleware'
 import { canAccess } from '@/lib/auth/permissions'
-import { Sidebar } from '@/components/layout/Sidebar'
+import { NavShell } from '@/components/layout/NavShell'
 import { SessionKeeper } from '@/components/auth/SessionKeeper'
 import { AutoSync } from '@/components/sync/AutoSync'
 import { OnboardingTour } from '@/components/onboarding/OnboardingTour'
 import { AccountSetup } from '@/components/account/AccountSetup'
-import { getClinicContext, isSuperAdmin } from '@/lib/clinics/context'
+import { getClinicContext, getActiveClinicId, isSuperAdmin } from '@/lib/clinics/context'
+import { getClinicFeatures } from '@/lib/features'
 import { UserProfile } from '@/types'
+
+// Route prefix → feature key (mirrors the sidebar's FEATURE_KEY map).
+const ROUTE_FEATURE: Record<string, string> = {
+  '/conversations': 'conversations',
+  '/opportunities': 'opportunities',
+  '/calendar': 'calendar',
+  '/payments': 'payments',
+  '/products': 'products',
+  '/automation': 'automation',
+  '/reports': 'reports',
+}
 
 export default async function ProtectedLayout({ children }: { children: React.ReactNode }) {
   const user = await getAuthUserFromCookies()
@@ -21,6 +33,16 @@ export default async function ProtectedLayout({ children }: { children: React.Re
   // Enforce role-based access to app areas (direct-URL protection).
   const pathname = (await headers()).get('x-app-path') || ''
   if (pathname && !canAccess(user.role, pathname)) {
+    redirect('/dashboard')
+  }
+
+  // Enforce per-location feature switches (direct-URL protection).
+  const activeClinicId = await getActiveClinicId().catch(() => null)
+  const features = await getClinicFeatures(activeClinicId)
+  const featureKey = Object.entries(ROUTE_FEATURE).find(([prefix]) =>
+    pathname === prefix || pathname.startsWith(prefix + '/')
+  )?.[1]
+  if (featureKey && features[featureKey] === false) {
     redirect('/dashboard')
   }
 
@@ -54,25 +76,19 @@ export default async function ProtectedLayout({ children }: { children: React.Re
   const { viewMode, clinics, activeClinic } = await getClinicContext((safeProfile as UserProfile).role, user.email)
 
   return (
-    <div className="flex h-screen bg-gray-50">
+    <NavShell
+      user={safeProfile as UserProfile}
+      viewMode={viewMode}
+      clinics={clinics}
+      activeClinic={activeClinic}
+      superAdmin={isSuperAdmin(user.email)}
+      features={features}
+    >
       <SessionKeeper />
       <AutoSync />
       <AccountSetup hasName={!!(safeProfile as UserProfile).full_name} />
       <OnboardingTour />
-      <Sidebar
-        user={safeProfile as UserProfile}
-        viewMode={viewMode}
-        clinics={clinics}
-        activeClinic={activeClinic}
-        superAdmin={isSuperAdmin(user.email)}
-      />
-      <div className="flex flex-1 flex-col overflow-hidden min-w-0">
-        {/* Spacer for the fixed mobile top bar (hidden on desktop) */}
-        <div className="h-14 shrink-0 lg:hidden" />
-        <main className="flex-1 overflow-y-auto">
-          {children}
-        </main>
-      </div>
-    </div>
+      {children}
+    </NavShell>
   )
 }

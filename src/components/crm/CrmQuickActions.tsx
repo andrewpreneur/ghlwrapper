@@ -24,7 +24,12 @@ export function CrmQuickActions({
       const r = await fetch(`/api/crm/links?${params}`)
       const d = await r.json()
       setConnected(d.connected)
-      setLinks(d.links || [])
+      // Chat lives in-app now — never surface CRM conversation/chat deep links,
+      // even if stale rows still exist in the DB.
+      const chatLike = /conversation|chat|message/i
+      setLinks(((d.links || []) as CrmLink[]).filter(
+        (l) => !chatLike.test(l.key) && !chatLike.test(l.label)
+      ))
       setOpen(true)
     } finally { setLoading(false) }
   }

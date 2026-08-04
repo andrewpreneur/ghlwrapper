@@ -4,6 +4,7 @@ import { ChevronRight, Zap, Users } from 'lucide-react'
 import { getAuthUserFromCookies } from '@/lib/auth/middleware'
 import { getClinicContext, isSuperAdmin } from '@/lib/clinics/context'
 import { ViewModeToggle } from '@/components/settings/ViewModeToggle'
+import { FeatureTogglesCard } from '@/components/settings/FeatureTogglesCard'
 
 const sections = [
   { href: '/settings/ghl', icon: Zap, label: 'CRM Integration', desc: 'Connect your CRM for scheduling, payments, and contact sync', color: 'text-orange-500' },
@@ -40,6 +41,7 @@ export default async function SettingsPage() {
           </Card>
         </Link>
       ))}
+      <FeatureTogglesCard />
     </div>
   )
 }

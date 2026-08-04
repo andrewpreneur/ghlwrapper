@@ -130,7 +130,7 @@ export function NewInvoiceModal({ onClose, onCreated }: { onClose: () => void; o
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-gray-100 p-5">
-          <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2"><Receipt className="h-5 w-5 text-[#1D4ED8]" /> New Invoice</h2>
+          <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2"><Receipt className="h-5 w-5 text-[#0a0a0a]" /> New Invoice</h2>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600"><X className="h-5 w-5" /></button>
         </div>
 
@@ -159,7 +159,7 @@ export function NewInvoiceModal({ onClose, onCreated }: { onClose: () => void; o
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search contacts by name, email or phone…"
-                  className="w-full rounded-lg border border-gray-300 pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full rounded-lg border border-gray-300 pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
                 />
                 {(searching || results.length > 0 || query.trim()) && (
                   <div className="absolute z-10 mt-1 w-full rounded-lg border border-gray-200 bg-white shadow-lg max-h-56 overflow-y-auto">
@@ -199,7 +199,7 @@ export function NewInvoiceModal({ onClose, onCreated }: { onClose: () => void; o
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Consultation — March"
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
             />
           </div>
 
@@ -213,13 +213,13 @@ export function NewInvoiceModal({ onClose, onCreated }: { onClose: () => void; o
                     value={it.name}
                     onChange={(e) => setItem(i, 'name', e.target.value)}
                     placeholder="Item name"
-                    className="flex-1 min-w-0 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="flex-1 min-w-0 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
                   />
                   <input
                     type="number" min="1" step="1"
                     value={it.qty}
                     onChange={(e) => setItem(i, 'qty', e.target.value)}
-                    className="w-16 rounded-lg border border-gray-300 px-2 py-2 text-sm text-center focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-16 rounded-lg border border-gray-300 px-2 py-2 text-sm text-center focus:outline-none focus:ring-2 focus:ring-gray-900"
                     aria-label="Quantity"
                   />
                   <div className="relative w-28">
@@ -229,7 +229,7 @@ export function NewInvoiceModal({ onClose, onCreated }: { onClose: () => void; o
                       value={it.amount}
                       onChange={(e) => setItem(i, 'amount', e.target.value)}
                       placeholder="0.00"
-                      className="w-full rounded-lg border border-gray-300 pl-6 pr-2 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full rounded-lg border border-gray-300 pl-6 pr-2 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
                       aria-label="Unit amount"
                     />
                   </div>
@@ -247,7 +247,7 @@ export function NewInvoiceModal({ onClose, onCreated }: { onClose: () => void; o
             <div className="mt-2 flex items-center justify-between">
               <button
                 onClick={() => setItems((rows) => [...rows, { name: '', qty: '1', amount: '' }])}
-                className="inline-flex items-center gap-1 text-sm font-medium text-blue-600 hover:text-blue-700"
+                className="inline-flex items-center gap-1 text-sm font-medium text-gray-900 hover:text-gray-900"
               >
                 <Plus className="h-4 w-4" /> Add item
               </button>
@@ -260,17 +260,17 @@ export function NewInvoiceModal({ onClose, onCreated }: { onClose: () => void; o
             <div>
               <label className="block text-xs font-medium text-gray-500 mb-1">Issue date</label>
               <input type="date" value={issueDate} onChange={(e) => setIssueDate(e.target.value)}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900" />
             </div>
             <div>
               <label className="block text-xs font-medium text-gray-500 mb-1">Due date</label>
               <input type="date" value={dueDate} min={issueDate} onChange={(e) => setDueDate(e.target.value)}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900" />
             </div>
             <div>
               <label className="block text-xs font-medium text-gray-500 mb-1">Send via</label>
               <select value={action} onChange={(e) => setAction(e.target.value as typeof action)}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900">
                 <option value="email">Email</option>
                 <option value="sms">SMS</option>
                 <option value="sms_and_email">Email + SMS</option>
@@ -284,7 +284,7 @@ export function NewInvoiceModal({ onClose, onCreated }: { onClose: () => void; o
             <Button type="button" variant="outline" disabled={!canSubmit} onClick={() => submit(false)} className="sm:flex-1">
               {saving === 'create' ? 'Creating…' : 'Create'}
             </Button>
-            <Button type="button" disabled={!canSubmit} onClick={() => submit(true)} className="sm:flex-1 bg-blue-600 text-white hover:bg-blue-700">
+            <Button type="button" disabled={!canSubmit} onClick={() => submit(true)} className="sm:flex-1 bg-gray-900 text-white hover:bg-black">
               <Send className="h-4 w-4" /> {saving === 'send' ? 'Sending…' : 'Create & Send'}
             </Button>
           </div>

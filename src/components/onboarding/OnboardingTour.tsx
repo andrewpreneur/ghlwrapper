@@ -100,7 +100,7 @@ export function OnboardingTour() {
           width: rect.width + pad * 2,
           height: rect.height + pad * 2,
           boxShadow: '0 0 0 9999px rgba(13,27,42,0.72)',
-          border: '2px solid #3B82F6',
+          border: '2px solid #171717',
           pointerEvents: 'none',
           transition: 'all 0.2s ease',
         }}
@@ -112,7 +112,7 @@ export function OnboardingTour() {
         style={{ top: tipTop, left: tipLeft, pointerEvents: 'auto' }}
       >
         <div className="mb-1 flex items-center justify-between">
-          <span className="text-[11px] font-semibold uppercase tracking-wide text-[#3B82F6]">
+          <span className="text-[11px] font-semibold uppercase tracking-wide text-[#171717]">
             Step {index + 1} of {steps.length}
           </span>
           <button onClick={complete} className="text-xs text-gray-400 hover:text-gray-600">Skip tour</button>
@@ -129,7 +129,7 @@ export function OnboardingTour() {
           </button>
           <button
             onClick={next}
-            className="rounded-lg bg-[#1D4ED8] px-4 py-2 text-sm font-semibold text-white hover:bg-[#20627f]"
+            className="rounded-lg bg-[#0a0a0a] px-4 py-2 text-sm font-semibold text-white hover:bg-[#20627f]"
           >
             {isLast ? 'Watch walkthrough →' : 'Next'}
           </button>

@@ -8,8 +8,13 @@ export const runtime = 'nodejs'
 const escapeHtml = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
-// POST /api/conversations/send — send an SMS or Email to a contact.
-// Body: { type: 'SMS' | 'Email', contactId, message, subject? }
+// Channels the composer can send through. IG/FB/WhatsApp require an existing
+// thread on that platform (the CRM rejects them otherwise — we pass its error through).
+const SEND_TYPES = ['SMS', 'Email', 'WhatsApp', 'IG', 'FB'] as const
+type SendType = (typeof SEND_TYPES)[number]
+
+// POST /api/conversations/send — send a message to a contact.
+// Body: { type: 'SMS' | 'Email' | 'WhatsApp' | 'IG' | 'FB', contactId, message, subject? }
 export async function POST(request: NextRequest) {
   const auth = requireAuth(request)
   if (auth instanceof NextResponse) return auth
@@ -23,8 +28,11 @@ export async function POST(request: NextRequest) {
 
   const { type, contactId, message, subject } = body
 
-  if (type !== 'SMS' && type !== 'Email') {
-    return NextResponse.json({ error: 'type must be "SMS" or "Email"' }, { status: 400 })
+  if (typeof type !== 'string' || !SEND_TYPES.includes(type as SendType)) {
+    return NextResponse.json(
+      { error: `type must be one of: ${SEND_TYPES.join(', ')}` },
+      { status: 400 }
+    )
   }
   if (typeof contactId !== 'string' || !contactId.trim()) {
     return NextResponse.json({ error: 'contactId is required' }, { status: 400 })
@@ -39,7 +47,7 @@ export async function POST(request: NextRequest) {
   try {
     const ghl = await getGHLClient()
     const result = await ghl.sendMessage({
-      type,
+      type: type as SendType,
       contactId: contactId.trim(),
       message: text,
       ...(type === 'Email'

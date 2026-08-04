@@ -31,7 +31,7 @@ const fmtDate = (d: string | null | undefined) =>
 function TypeBadge({ type }: { type?: string }) {
   const t = (type || '').toUpperCase()
   const cls =
-    t === 'DIGITAL' ? 'bg-blue-50 text-blue-700'
+    t === 'DIGITAL' ? 'bg-gray-100 text-gray-900'
     : t === 'PHYSICAL' ? 'bg-amber-50 text-amber-700'
     : t === 'SERVICE' ? 'bg-emerald-50 text-emerald-700'
     : 'bg-gray-100 text-gray-600'
@@ -106,12 +106,12 @@ export function ProductsClient() {
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <Package className="h-6 w-6 text-[#1D4ED8]" /> Products
+            <Package className="h-6 w-6 text-[#0a0a0a]" /> Products
           </h1>
           <p className="text-sm text-gray-500 mt-0.5">Your product catalog, synced from the CRM.</p>
         </div>
         {!notConnected && (
-          <Button size="sm" className="bg-blue-600 text-white hover:bg-blue-700" onClick={() => setModal({ mode: 'new' })}>
+          <Button size="sm" className="bg-gray-900 text-white hover:bg-black" onClick={() => setModal({ mode: 'new' })}>
             <Plus className="h-4 w-4" /> New product
           </Button>
         )}
@@ -124,7 +124,7 @@ export function ProductsClient() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search products…"
-            className="w-full rounded-lg border border-gray-200 bg-white pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full rounded-lg border border-gray-200 bg-white pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
           />
         </div>
       )}
@@ -136,7 +136,7 @@ export function ProductsClient() {
           <Plug className="h-8 w-8 text-gray-300 mx-auto" />
           <p className="mt-3 text-sm font-medium text-gray-700">CRM not connected</p>
           <p className="mt-1 text-sm text-gray-500">Connect your CRM to see and manage your product catalog.</p>
-          <Link href="/settings/ghl" className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+          <Link href="/settings/ghl" className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-black">
             Go to CRM settings
           </Link>
         </div>
@@ -148,7 +148,7 @@ export function ProductsClient() {
             {search ? 'Try a different name.' : 'Create your first product to start invoicing for it.'}
           </p>
           {!search && (
-            <Button size="sm" className="mt-4 bg-blue-600 text-white hover:bg-blue-700" onClick={() => setModal({ mode: 'new' })}>
+            <Button size="sm" className="mt-4 bg-gray-900 text-white hover:bg-black" onClick={() => setModal({ mode: 'new' })}>
               <Plus className="h-4 w-4" /> New product
             </Button>
           )}
@@ -347,7 +347,7 @@ function ProductModal({ product, onClose, onSaved }: { product?: Product; onClos
               required
               value={form.name}
               onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
             />
           </div>
           <div>
@@ -355,7 +355,7 @@ function ProductModal({ product, onClose, onSaved }: { product?: Product; onClos
             <select
               value={form.productType}
               onChange={(e) => setForm((f) => ({ ...f, productType: e.target.value }))}
-              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
             >
               <option value="SERVICE">Service</option>
               <option value="PHYSICAL">Physical</option>
@@ -368,12 +368,12 @@ function ProductModal({ product, onClose, onSaved }: { product?: Product; onClos
               rows={3}
               value={form.description}
               onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
             />
           </div>
           <div className="flex gap-3 pt-1">
             <Button type="button" variant="outline" onClick={onClose} className="flex-1">Cancel</Button>
-            <Button type="submit" disabled={saving} className="flex-1 bg-blue-600 text-white hover:bg-blue-700">
+            <Button type="submit" disabled={saving} className="flex-1 bg-gray-900 text-white hover:bg-black">
               {saving ? 'Saving…' : product ? 'Save changes' : 'Create product'}
             </Button>
           </div>

@@ -19,7 +19,7 @@ function Pill({ status }: { status: string | null | undefined }) {
   const s = (status || '').toLowerCase()
   const cls = ['paid', 'succeeded', 'success', 'completed', 'active'].includes(s) ? 'bg-green-100 text-green-700'
     : s === 'overdue' ? 'bg-red-100 text-red-700'
-    : s.includes('partial') ? 'bg-blue-100 text-blue-700'
+    : s.includes('partial') ? 'bg-gray-200 text-gray-900'
     : ['refunded', 'failed', 'void', 'draft', 'cancelled', 'expired', 'inactive'].includes(s) ? 'bg-gray-100 text-gray-600'
     : 'bg-amber-100 text-amber-700'
   return <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium capitalize ${cls}`}>{(status || '—').replace(/_/g, ' ')}</span>
@@ -92,14 +92,14 @@ export function PaymentsClient() {
     <div className="space-y-5">
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2"><CreditCard className="h-6 w-6 text-[#1D4ED8]" /> Payments</h1>
+          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2"><CreditCard className="h-6 w-6 text-[#0a0a0a]" /> Payments</h1>
           <p className="text-sm text-gray-500 mt-0.5">Orders, invoices, payments, subscriptions &amp; coupons for this location.</p>
         </div>
         <div className="flex items-center gap-2">
           <Button size="sm" variant="outline" onClick={() => sync(false)} disabled={syncing}>
             <RefreshCw className={`h-4 w-4 ${syncing ? 'animate-spin' : ''}`} /> {syncing ? 'Syncing…' : 'Sync now'}
           </Button>
-          <Button size="sm" className="bg-blue-600 text-white hover:bg-blue-700" onClick={() => setNewInvoice(true)}>
+          <Button size="sm" className="bg-gray-900 text-white hover:bg-black" onClick={() => setNewInvoice(true)}>
             <Plus className="h-4 w-4" /> New invoice
           </Button>
         </div>
@@ -115,20 +115,20 @@ export function PaymentsClient() {
       <div className="flex items-center gap-2 flex-wrap">
         {PRESETS.map((p) => (
           <button key={p.key} onClick={() => setPreset(p.key)}
-            className={`rounded-lg px-3 py-1.5 text-xs font-medium border ${preset === p.key ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50'}`}>{p.label}</button>
+            className={`rounded-lg px-3 py-1.5 text-xs font-medium border ${preset === p.key ? 'bg-[#0a0a0a] text-white border-[#0a0a0a]' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50'}`}>{p.label}</button>
         ))}
-        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-gray-900">
           <option value="">All statuses</option>
           {['paid', 'partially_paid', 'unpaid', 'pending', 'refunded', 'completed'].map((s) => <option key={s} value={s}>{s.replace(/_/g, ' ')}</option>)}
         </select>
-        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name…" className="rounded-lg border border-gray-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 flex-1 min-w-[140px]" />
+        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name…" className="rounded-lg border border-gray-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 flex-1 min-w-[140px]" />
       </div>
 
       {/* Tabs */}
       <div className="flex items-center gap-1 border-b border-gray-200 overflow-x-auto">
         {tabs.map((t) => (
           <button key={t.key} onClick={() => setTab(t.key)}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2.5 text-sm font-medium border-b-2 -mb-px whitespace-nowrap ${tab === t.key ? 'border-[#1D4ED8] text-[#1D4ED8]' : 'border-transparent text-gray-500 hover:text-gray-800'}`}>
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2.5 text-sm font-medium border-b-2 -mb-px whitespace-nowrap ${tab === t.key ? 'border-[#0a0a0a] text-[#0a0a0a]' : 'border-transparent text-gray-500 hover:text-gray-800'}`}>
             <t.icon className="h-4 w-4" /> {t.label} <span className="text-xs text-gray-400">({t.count})</span>
           </button>
         ))}
@@ -280,13 +280,13 @@ function NewCouponModal({ onClose, onCreated }: { onClose: () => void; onCreated
       <div className="w-full max-w-md rounded-2xl bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-gray-100 p-5"><h2 className="text-lg font-semibold">New Coupon</h2><button onClick={onClose} className="text-gray-400 hover:text-gray-600"><X className="h-5 w-5" /></button></div>
         <form onSubmit={submit} className="p-5 space-y-3">
-          <div><label className="block text-xs font-medium text-gray-500 mb-1">Name</label><input required value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" /></div>
-          <div><label className="block text-xs font-medium text-gray-500 mb-1">Code</label><input required value={form.code} onChange={(e) => setForm((f) => ({ ...f, code: e.target.value.toUpperCase() }))} className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500" /></div>
+          <div><label className="block text-xs font-medium text-gray-500 mb-1">Name</label><input required value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900" /></div>
+          <div><label className="block text-xs font-medium text-gray-500 mb-1">Code</label><input required value={form.code} onChange={(e) => setForm((f) => ({ ...f, code: e.target.value.toUpperCase() }))} className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-gray-900" /></div>
           <div className="grid grid-cols-2 gap-3">
-            <div><label className="block text-xs font-medium text-gray-500 mb-1">Type</label><select value={form.discountType} onChange={(e) => setForm((f) => ({ ...f, discountType: e.target.value }))} className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"><option value="percentage">Percentage</option><option value="amount">Fixed amount</option></select></div>
-            <div><label className="block text-xs font-medium text-gray-500 mb-1">Value</label><input required type="number" min="0" value={form.discountValue} onChange={(e) => setForm((f) => ({ ...f, discountValue: e.target.value }))} className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" /></div>
+            <div><label className="block text-xs font-medium text-gray-500 mb-1">Type</label><select value={form.discountType} onChange={(e) => setForm((f) => ({ ...f, discountType: e.target.value }))} className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"><option value="percentage">Percentage</option><option value="amount">Fixed amount</option></select></div>
+            <div><label className="block text-xs font-medium text-gray-500 mb-1">Value</label><input required type="number" min="0" value={form.discountValue} onChange={(e) => setForm((f) => ({ ...f, discountValue: e.target.value }))} className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900" /></div>
           </div>
-          <div><label className="block text-xs font-medium text-gray-500 mb-1">Start date</label><input type="date" value={form.startDate} onChange={(e) => setForm((f) => ({ ...f, startDate: e.target.value }))} className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" /></div>
+          <div><label className="block text-xs font-medium text-gray-500 mb-1">Start date</label><input type="date" value={form.startDate} onChange={(e) => setForm((f) => ({ ...f, startDate: e.target.value }))} className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900" /></div>
           <div className="flex gap-3 pt-1"><Button type="button" variant="outline" onClick={onClose} className="flex-1">Cancel</Button><Button type="submit" disabled={saving} className="flex-1">{saving ? 'Creating…' : 'Create'}</Button></div>
         </form>
       </div>

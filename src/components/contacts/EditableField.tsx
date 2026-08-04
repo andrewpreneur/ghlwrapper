@@ -59,7 +59,7 @@ export function EditableField({ contactId, field, label, value, type = 'text', o
               autoFocus
               value={val}
               onChange={(e) => setVal(e.target.value)}
-              className="flex-1 rounded-md border border-blue-300 px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200"
+              className="flex-1 rounded-md border border-gray-400 px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-gray-300"
             >
               <option value="">—</option>
               {(options || []).map((o) => <option key={o} value={o}>{o}</option>)}
@@ -71,10 +71,10 @@ export function EditableField({ contactId, field, label, value, type = 'text', o
               value={type === 'date' ? (val ? String(val).slice(0, 10) : '') : val}
               onChange={(e) => setVal(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') save(); if (e.key === 'Escape') setEditing(false) }}
-              className="flex-1 rounded-md border border-blue-300 px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200"
+              className="flex-1 rounded-md border border-gray-400 px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-gray-300"
             />
           )}
-          <button onClick={save} disabled={saving} title="Save" className="rounded-md bg-[#1D4ED8] p-1.5 text-white hover:bg-[#20627f] disabled:opacity-50">
+          <button onClick={save} disabled={saving} title="Save" className="rounded-md bg-[#0a0a0a] p-1.5 text-white hover:bg-[#20627f] disabled:opacity-50">
             <Check className="h-3.5 w-3.5" />
           </button>
           <button onClick={() => setEditing(false)} title="Cancel" className="rounded-md p-1.5 text-gray-400 hover:bg-gray-100">
@@ -85,7 +85,7 @@ export function EditableField({ contactId, field, label, value, type = 'text', o
         <button
           onClick={() => { setVal(current ?? ''); setEditing(true) }}
           title="Click to edit"
-          className="group/ef -mx-1 mt-0.5 flex w-full items-center gap-1.5 rounded px-1 py-0.5 text-left text-sm text-gray-900 hover:bg-blue-50"
+          className="group/ef -mx-1 mt-0.5 flex w-full items-center gap-1.5 rounded px-1 py-0.5 text-left text-sm text-gray-900 hover:bg-gray-100"
         >
           <span className={display(current) ? '' : 'text-gray-300'}>{display(current) || '—'}</span>
           <Pencil className="h-3 w-3 shrink-0 text-gray-300 opacity-0 transition-opacity group-hover/ef:opacity-100" />

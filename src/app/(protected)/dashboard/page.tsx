@@ -85,8 +85,8 @@ export default async function DashboardPage() {
         <StatCard
           title="Active Contacts"
           value={contactCount?.toString() || '0'}
-          icon={<Users className="h-5 w-5 text-blue-600" />}
-          bg="bg-blue-50"
+          icon={<Users className="h-5 w-5 text-gray-900" />}
+          bg="bg-gray-100"
           href="/contacts"
         />
         <StatCard
@@ -118,7 +118,7 @@ export default async function DashboardPage() {
           <CardHeader>
             <CardTitle className="flex items-center justify-between">
               <span>Today&apos;s Schedule</span>
-              <Link href="/calendar" className="text-sm text-blue-600 hover:text-blue-700 font-normal">
+              <Link href="/calendar" className="text-sm text-gray-900 hover:text-gray-900 font-normal">
                 View all →
               </Link>
             </CardTitle>
@@ -144,7 +144,7 @@ export default async function DashboardPage() {
                       </div>
                       <span className={`text-xs px-2 py-0.5 rounded-full ${
                         appt.status === 'confirmed' ? 'bg-green-100 text-green-700' :
-                        appt.status === 'checked-in' ? 'bg-blue-100 text-blue-700' :
+                        appt.status === 'checked-in' ? 'bg-gray-200 text-gray-900' :
                         'bg-gray-100 text-gray-600'
                       }`}>
                         {appt.status}
@@ -162,7 +162,7 @@ export default async function DashboardPage() {
           <CardHeader>
             <CardTitle className="flex items-center justify-between">
               <span>Recent Contacts</span>
-              <Link href="/contacts" className="text-sm text-blue-600 hover:text-blue-700 font-normal">
+              <Link href="/contacts" className="text-sm text-gray-900 hover:text-gray-900 font-normal">
                 View all →
               </Link>
             </CardTitle>
@@ -204,9 +204,9 @@ export default async function DashboardPage() {
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <QuickAction href="/contacts?new=1" icon={<UserPlus className="h-6 w-6 text-blue-600" />} label="New Contact" />
-            <QuickAction href="/calendar" icon={<Calendar className="h-6 w-6 text-blue-600" />} label="Calendar" />
-            <QuickAction href="/settings/ghl" icon={<Zap className="h-6 w-6 text-blue-600" />} label="CRM Settings" />
+            <QuickAction href="/contacts?new=1" icon={<UserPlus className="h-6 w-6 text-gray-900" />} label="New Contact" />
+            <QuickAction href="/calendar" icon={<Calendar className="h-6 w-6 text-gray-900" />} label="Calendar" />
+            <QuickAction href="/settings/ghl" icon={<Zap className="h-6 w-6 text-gray-900" />} label="CRM Settings" />
           </div>
         </CardContent>
       </Card>
@@ -242,7 +242,7 @@ function QuickAction({ href, icon, label }: { href: string; icon: React.ReactNod
   return (
     <Link
       href={href}
-      className="flex flex-col items-center gap-2 rounded-xl border border-gray-200 bg-white p-4 text-sm font-medium text-gray-700 hover:bg-gray-50 hover:border-blue-200 transition-colors"
+      className="flex flex-col items-center gap-2 rounded-xl border border-gray-200 bg-white p-4 text-sm font-medium text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-colors"
     >
       {icon}
       <span>{label}</span>

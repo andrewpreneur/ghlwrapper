@@ -51,7 +51,7 @@ export function ProfileModal({ onClose }: { onClose: () => void }) {
       <div className="w-full max-w-md rounded-2xl bg-white shadow-2xl">
         <div className="flex items-center justify-between border-b border-gray-100 p-6">
           <div className="flex items-center gap-2">
-            <User className="h-5 w-5 text-[#1D4ED8]" />
+            <User className="h-5 w-5 text-[#0a0a0a]" />
             <h2 className="text-lg font-semibold">My Profile</h2>
           </div>
           <button onClick={onClose}><X className="h-5 w-5 text-gray-400" /></button>

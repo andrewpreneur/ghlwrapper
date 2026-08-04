@@ -10,7 +10,6 @@ import { Label } from '@/components/ui/label'
 import Link from 'next/link'
 import { toast } from 'sonner'
 import { NewContactModal } from './NewContactModal'
-import { crmContactUrl } from '@/lib/crm/contactUrl'
 import { FILTER_FIELDS, OPERATORS, type ContactFilter, type FilterOperator } from '@/lib/contacts/filters'
 
 interface SavedList { id: string; name: string; filters: ContactFilter[] }
@@ -18,6 +17,8 @@ interface ContactsClientProps {
   contacts: Contact[]
   total: number
   pageSize: number
+  // Still accepted so callers don't break, but no longer used — the chat icon
+  // now opens the in-app conversation instead of a CRM deep link.
   crmLocationId?: string | null
 }
 
@@ -31,7 +32,7 @@ const displayName = (p: Contact) => [cleanName(p.first_name), cleanName(p.last_n
 const fieldLabel = (f: string) => FILTER_FIELDS.find((x) => x.field === f)?.label || f
 const opLabel = (o: string) => OPERATORS.find((x) => x.value === o)?.label || o
 
-export function ContactsClient({ contacts: initial, total: initialTotal, pageSize: initialPageSize, crmLocationId }: ContactsClientProps) {
+export function ContactsClient({ contacts: initial, total: initialTotal, pageSize: initialPageSize }: ContactsClientProps) {
   const [contacts, setContacts] = useState(initial)
   const [total, setTotal] = useState(initialTotal)
   const [page, setPage] = useState(1)
@@ -178,13 +179,13 @@ export function ContactsClient({ contacts: initial, total: initialTotal, pageSiz
             placeholder="Search by name, email, or phone..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+            className="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 bg-white"
           />
         </div>
         <button
           onClick={() => setShowFilters(true)}
           className={`inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium ${
-            filters.length ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
+            filters.length ? 'border-gray-900 bg-gray-100 text-gray-900' : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
           }`}
         >
           <SlidersHorizontal className="h-4 w-4" />
@@ -197,7 +198,7 @@ export function ContactsClient({ contacts: initial, total: initialTotal, pageSiz
               onClick={() => setStatusReset(s)}
               className={`px-4 py-2 text-sm font-medium ${
                 statusFilter === s
-                  ? 'bg-blue-600 text-white'
+                  ? 'bg-gray-900 text-white'
                   : 'bg-white text-gray-700 hover:bg-gray-50'
               }`}
             >
@@ -214,7 +215,7 @@ export function ContactsClient({ contacts: initial, total: initialTotal, pageSiz
         <select
           value={activeListId}
           onChange={(e) => selectList(e.target.value)}
-          className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
         >
           <option value="">All contacts</option>
           {lists.map((l) => (
@@ -243,7 +244,7 @@ export function ContactsClient({ contacts: initial, total: initialTotal, pageSiz
               <button onClick={() => removeFilter(i)} className="ml-1 text-gray-400 hover:text-gray-700"><X className="h-3 w-3" /></button>
             </span>
           ))}
-          <button onClick={() => applyFilters([])} className="text-xs font-medium text-blue-600 hover:underline">Clear all</button>
+          <button onClick={() => applyFilters([])} className="text-xs font-medium text-gray-900 hover:underline">Clear all</button>
         </div>
       )}
 
@@ -272,14 +273,13 @@ export function ContactsClient({ contacts: initial, total: initialTotal, pageSiz
               </tr>
             ) : contacts.map((contact) => {
               const ini = (cleanName(contact.first_name)[0] || '') + (cleanName(contact.last_name)[0] || '')
-              const crmUrl = crmContactUrl(crmLocationId, contact.ghl_contact_id)
               return (
               <tr key={contact.id} className="group hover:bg-gray-50 transition-colors">
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-2">
                     <Link href={`/contacts/${contact.id}`} className="flex min-w-0 flex-1 items-center gap-3">
-                      <div className="h-9 w-9 rounded-full bg-blue-100 flex items-center justify-center text-sm font-semibold text-blue-600 shrink-0">
-                        {ini || <User className="h-4 w-4 text-blue-400" />}
+                      <div className="h-9 w-9 rounded-full bg-gray-200 flex items-center justify-center text-sm font-semibold text-gray-900 shrink-0">
+                        {ini || <User className="h-4 w-4 text-gray-500" />}
                       </div>
                       <div className="min-w-0">
                         {/* Blank (but reserve the space) when there's no name */}
@@ -294,18 +294,14 @@ export function ContactsClient({ contacts: initial, total: initialTotal, pageSiz
                     >
                       <Pencil className="h-3.5 w-3.5" />
                     </button>
-                    {crmUrl && (
-                      <a
-                        href={crmUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={(e) => e.stopPropagation()}
-                        title="Open conversation in CRM"
-                        className="hidden lg:inline-flex shrink-0 rounded p-1 text-[#1D4ED8] hover:bg-blue-50"
-                      >
-                        <MessageCircle className="h-4 w-4" />
-                      </a>
-                    )}
+                    <Link
+                      href={`/conversations?contactId=${contact.id}`}
+                      onClick={(e) => e.stopPropagation()}
+                      title="Open conversation"
+                      className="hidden lg:inline-flex shrink-0 rounded p-1 text-[#0a0a0a] hover:bg-gray-100"
+                    >
+                      <MessageCircle className="h-4 w-4" />
+                    </Link>
                   </div>
                 </td>
                 <td className="px-4 py-3 hidden sm:table-cell">
@@ -357,7 +353,7 @@ export function ContactsClient({ contacts: initial, total: initialTotal, pageSiz
           <select
             value={pageSize}
             onChange={(e) => setPageSizeReset(Number(e.target.value))}
-            className="rounded-lg border border-gray-300 bg-white px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="rounded-lg border border-gray-300 bg-white px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
           >
             {PAGE_SIZES.map((n) => <option key={n} value={n}>{n}</option>)}
           </select>
@@ -525,14 +521,14 @@ function FilterBuilder({ initial, onClose, onApply }: {
                 <select
                   value={row.field}
                   onChange={(e) => update(i, { field: e.target.value })}
-                  className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-[140px]"
+                  className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 min-w-[140px]"
                 >
                   {FILTER_FIELDS.map((f) => <option key={f.field} value={f.field}>{f.label}</option>)}
                 </select>
                 <select
                   value={row.operator}
                   onChange={(e) => update(i, { operator: e.target.value as FilterOperator })}
-                  className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
                 >
                   {OPERATORS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                 </select>
@@ -542,7 +538,7 @@ function FilterBuilder({ initial, onClose, onApply }: {
                     value={row.value || ''}
                     onChange={(e) => update(i, { value: e.target.value })}
                     placeholder="value"
-                    className="flex-1 min-w-[120px] rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="flex-1 min-w-[120px] rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
                   />
                 )}
                 <button
@@ -555,7 +551,7 @@ function FilterBuilder({ initial, onClose, onApply }: {
               </div>
             )
           })}
-          <button onClick={addRow} className="inline-flex items-center gap-1 text-sm font-medium text-blue-600 hover:underline">
+          <button onClick={addRow} className="inline-flex items-center gap-1 text-sm font-medium text-gray-900 hover:underline">
             <Plus className="h-4 w-4" /> Add condition
           </button>
         </div>

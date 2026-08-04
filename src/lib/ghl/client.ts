@@ -217,8 +217,11 @@ export class GHLClient {
   }
 
   // ── Conversations & Messaging ─────────────────────────────
+  // Channel types per the CRM API: SMS, Email, WhatsApp, IG (Instagram),
+  // FB (Facebook Messenger), Live_Chat, Custom. Social channels enforce a
+  // messaging window (send fails outside it — surface the CRM error).
   async sendMessage(payload: {
-    type: 'SMS' | 'Email'
+    type: 'SMS' | 'Email' | 'WhatsApp' | 'IG' | 'FB' | 'Live_Chat' | 'Custom'
     contactId: string
     message?: string
     subject?: string
