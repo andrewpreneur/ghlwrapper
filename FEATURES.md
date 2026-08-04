@@ -1,0 +1,112 @@
+# Simply SaaS — Feature Reference
+
+Simply SaaS is a self-hosted front end for a GoHighLevel sub-account. It gives your team a clean, fast, modern dashboard for the CRM data that matters — contacts, conversations, appointments, deals, payments, products, and automations — without ever exposing the CRM itself. All CRM access happens server-side through an encrypted, per-location Private Integration Token.
+
+Every feature below was tested end-to-end against a live demo CRM account.
+
+---
+
+## Connection & multi-location
+
+- **Per-location CRM connection** — each location connects its own sub-account with a Private Integration Token (PIT) + Location ID under **Settings → CRM Integration**. Connections are validated against the live API before saving.
+- **Encrypted credential storage** — tokens are encrypted at rest with AES-256-GCM (`ENCRYPTION_KEY`) and never sent to the browser. All CRM calls go through server routes.
+- **Multiple locations, one install** — locations are workspaces. Super admins get a location switcher and a Director view (multi-location dashboard, location management, cross-location team admin). Regular users are scoped to their home location.
+- **Agency-level APIs are not used** — everything works with sub-account-level PITs only.
+
+## Data sync
+
+- **Automatic background sync** — navigating the app triggers a throttled sync: contacts + appointments every 60 s, payments every 10 min, subscriptions every 24 h. Manual "Sync now" is available on Payments.
+- **Contact sync** — full cursor-paginated import (652 contacts synced in testing), dedupe by CRM id and email, and safe archiving: contacts are only archived locally when the app *knows* it reached the end of the CRM list and re-verifies each removal individually.
+- **Webhook receiver** — `POST /api/ghl/webhook` ingests CRM events (e.g. appointment created) and resolves the destination location from the event's Location ID.
+- **Local cache in Postgres** — appointments, invoices, orders, transactions, and subscriptions are cached per-location for fast lists, search, and reporting.
+
+## Dashboard
+
+- Greeting + date, four stat tiles: **Active Contacts**, **Today's Appointments**, **Revenue (30d)**, **New Contacts (7d)**.
+- **Today's Schedule** with real contact names and appointment titles.
+- **Recent Contacts** feed.
+- Quick actions: New Contact, Calendar, CRM Settings.
+- First-run guided tour + video walkthrough.
+
+## Contacts
+
+- Paginated, searchable contact table (name/email/phone search, Active/Inactive filter, page sizes 20/50/100).
+- **Advanced filter builder** (field / operator / value conditions) with **saved Contact Lists** per user and location.
+- **Contact detail page** — editable details (inline editing per field), recent appointments, recent payments, CRM deep links, and a Chat link straight into the CRM conversation.
+- **New Contact** modal — creates the contact locally *and* upserts it into the CRM (phone numbers normalized to E.164 automatically).
+- Quick-edit from the table; soft-delete archives locally (the CRM remains the source of truth — a contact still in the CRM will re-sync).
+
+## Conversations
+
+- **Two-pane inbox** of every CRM conversation (SMS, email, social) with search, unread badges, and relative timestamps.
+- **Thread view** — inbound/outbound bubbles, message-type chips, auto-scroll, and 15-second live polling of the open thread.
+- **Composer** — send SMS or Email (with subject) directly to the contact; optimistic sends, ⌘/Ctrl+Enter shortcut.
+- Mobile: list ↔ thread navigation with a back button.
+
+## Calendar & appointments
+
+- Day / Week / Month calendar of synced appointments with team-member filter and quick views.
+- **Book Appointment** — pick a contact, calendar, and a live **free slot** fetched from the CRM; the booking is created in the CRM and cached locally in one step.
+- **Check-in / no-show / reassign** — status changes sync two-way back to the CRM.
+- Cancelled appointments are hidden automatically.
+- Today's stats sidebar (appointments, checked-in).
+
+## Opportunities
+
+- **Kanban board per pipeline** — columns are the pipeline's stages with per-stage counts and value totals; header shows pipeline value and a pipeline switcher.
+- **Drag & drop** cards between stages — optimistic, with automatic revert if the CRM rejects the move.
+- **Mark Won / Lost / Reopen / Delete** from the card menu; won/lost accent colors.
+- **New Opportunity** modal — name, stage, value, and a required CRM-linked contact (searched live).
+
+## Payments
+
+- Tabs for **Orders, Invoices, Payments (transactions), Subscriptions, Coupons** with totals (paid / pending / overdue), date-range presets, status filter, and name search.
+- **New Invoice** — contact picker, line-item editor with live total, issue/due dates, then **Create** or **Create & Send** (email/SMS/both). Send automatically retries with a location user id when the CRM requires one.
+- Coupon management (create/update/delete) against the live CRM.
+
+## Products
+
+- Product catalog synced from the CRM — searchable card grid with type badges.
+- Create / edit / delete products (DIGITAL, PHYSICAL, SERVICE); detail drawer lazily loads the product's **prices**.
+
+## Automation
+
+- **Workflows tab** — every CRM workflow with published/draft status; **Add contact** enrolls any CRM-linked contact into a workflow (the canonical way to fire CRM automations from outside).
+- **Forms tab** — form list plus a paginated, searchable **submissions** browser with expandable rows showing every submitted field.
+
+## Reports
+
+- Date-range reporting (custom range + 7/30/90-day presets): visits by month (booked vs attended), revenue by month, new contacts by month, and appointments by calendar.
+- Summary tiles and one-click **CSV export** of all datasets.
+- Admin-only; scoped to the active location.
+
+## Users, auth & security
+
+- **JWT auth** — argon2 password hashing, 15-minute access tokens + 7-day rotating refresh tokens (stored hashed), httpOnly cookies.
+- **Optional TOTP two-factor** for Admin/Provider roles (`REQUIRE_MFA` switch).
+- **Role-based access** (Admin / Provider / Staff) enforced server-side on every route; per-role navigation.
+- Team management: invite users (single + CSV bulk), roles, per-location assignment, password resets, deactivation. Optional CRM invite workflow via `GHL_BULK_INVITE_WEBHOOK_URL`.
+- Audit log of sensitive actions.
+- **Partner API** — API-key-protected server-to-server endpoints for provisioning locations, users, and CRM connections.
+
+## Design & UX
+
+- Clean, modern UI: professional blue palette with a deal-green accent, consistent card/shadow/radius system, Lucide SVG icons throughout.
+- **Framer Motion** (`motion`) animations — staggered list entrances, modal pop-ins, kanban card motion — plus global page transitions, shimmer skeletons, and press feedback. `prefers-reduced-motion` respected.
+- Fully responsive: off-canvas sidebar, stacked panes, horizontally scrolling kanban, and adaptive tables on mobile.
+- The CRM is always called "CRM" in the UI — never a vendor name.
+
+---
+
+## Tech stack
+
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS · Radix UI · Framer Motion · PostgreSQL (`pg`, raw SQL) · Axios · argon2 / JWT / otplib
+
+## Endpoint coverage (verified live)
+
+Contacts (get/list/search/upsert/update/tags) · Calendars, events, free slots, appointment create/update · Conversations (search/messages/send) · Opportunities (pipelines/search/create/update/status/delete) · Products (+prices, CRUD) · Invoices (list/create/send/record-payment) · Orders · Transactions · Subscriptions · Coupons (CRUD) · Workflows (list/enroll/remove) · Forms (+submissions) · Users · Location profile
+
+## Known demo-account limitations
+
+- Invoice **email** sending requires the CRM location to have an email provider configured; **SMS** sending requires a phone number on the invoice contact. The app surfaces the CRM's real error in both cases.
+- Conversation email sends are rejected by the CRM for contacts with invalid/fake email addresses.
